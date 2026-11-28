@@ -67,6 +67,8 @@ ol.norms li:before{content:counter(n);position:absolute;left:16px;top:50%;transf
 .gcard ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:clamp(16px,1.8vw,26px);line-height:1.2}
 @keyframes gpop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .mem{font-size:clamp(13px,1.3vw,18px);line-height:1.3;opacity:.85}
+label.mins{display:flex;align-items:center;gap:8px;font-weight:600;font-size:clamp(14px,1.5vw,20px)}
+label.mins select{font:inherit;padding:8px 10px;border-radius:12px;border:2px solid #e8d7bd;background:#fff;color:var(--ink)}
 @media(max-width:900px){.ggrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){.ichips{grid-template-columns:repeat(2,1fr)}.blocks{grid-template-columns:1fr}}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}ol.norms{grid-template-columns:1fr}}
@@ -106,8 +108,9 @@ ol.norms li:before{content:counter(n);position:absolute;left:16px;top:50%;transf
     <div class="grid" id="grid"></div>
     <div class="roles"><b>Rols del grup:</b><span>🎵 Músic: toca el repte</span><span>🔢 Ajudant de compte: dona el pols i el 1-2-3-4</span><span>🛡️ Guardià: vigila les normes</span><span>👀 La resta: escolta i es prepara</span></div>
     <div class="bar">
-      <div class="timer"><div id="clock">5:00</div><div><div id="phase">A punt</div><div class="rot" id="round">Ronda 1 de 3</div></div></div>
+      <div class="timer"><div id="clock">10:00</div><div><div id="phase">A punt</div><div class="rot" id="round">Ronda 1 de 3</div></div></div>
       <div class="ctrls">
+        <label class="mins">⏱️ Minuts per estació <select id="mins"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select></label>
         <button class="ghost" id="prev">◀ Ronda</button>
         <button id="go">▶ Inici</button>
         <button class="ghost" id="reset">⟲ Reinicia</button>
@@ -138,7 +141,7 @@ var ST=[
  {n:'Guitarra',e:'🎸',c:'#8e44ad',t:"Digues les 6 cordes de greu a agut (mi, la, re, sol, si, mi) i pulsa-les una a una amb el polze."},
  {n:'Làmines',e:'🎼',c:'#d6336c',t:"Troba el do i toca l'escala de do cap amunt i cap avall fins al fa."}
 ];
-var PLAY=300, CHANGE=60;
+var PLAY=600, CHANGE=60;
 var started=false, round=0, phase='play', left=PLAY, running=false, tick=null, ac=null;
 function $(id){return document.getElementById(id)}
 function draw(){
@@ -187,6 +190,7 @@ $('go').onclick=function(){
   else{started=true;running=true;tick=setInterval(step,1000);this.textContent='⏸ Pausa';beep(880,.4);}
   show();
 };
+$('mins').onchange=function(){PLAY=parseInt(this.value,10)*60;setRound(round)};
 $('reset').onclick=function(){setRound(0)};
 $('next').onclick=function(){setRound(round+1)};
 $('prev').onclick=function(){setRound(round-1)};
