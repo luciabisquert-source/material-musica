@@ -66,6 +66,8 @@ ol.norms li:before{content:counter(n);position:absolute;left:16px;top:50%;transf
 .gcard .gn{font-size:clamp(13px,1.3vw,18px);opacity:.7}
 .gcard ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:clamp(16px,1.8vw,26px);line-height:1.2}
 @keyframes gpop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.tn{background:#fff1d6;border-radius:12px;padding:6px 10px;font-size:clamp(14px,1.5vw,21px);line-height:1.25}
+.tn small{opacity:.75;font-size:.85em}
 .mem{font-size:clamp(13px,1.3vw,18px);line-height:1.3;opacity:.85}
 label.mins{display:flex;align-items:center;gap:8px;font-weight:600;font-size:clamp(14px,1.5vw,20px)}
 label.mins select{font:inherit;padding:8px 10px;border-radius:12px;border:2px solid #e8d7bd;background:#fff;color:var(--ink)}
@@ -106,7 +108,7 @@ label.mins select{font:inherit;padding:8px 10px;border-radius:12px;border:2px so
 
   <section class="view" id="st">
     <div class="grid" id="grid"></div>
-    <div class="roles"><b>Rols del grup:</b><span>🎵 Músic: toca el repte</span><span>🔢 Ajudant de compte: dona el pols i el 1-2-3-4</span><span>🛡️ Guardià: vigila les normes</span><span>👀 La resta: escolta i es prepara</span></div>
+    <div class="roles"><b>Rols del grup:</b><span>🎵 Músic: toca el repte i canvia de torn dins del grup</span><span>🔢 Ajudant de compte: dona el pols i el 1-2-3-4</span><span>🛡️ Guardià: vigila les normes</span><span>👀 La resta: escolta i es prepara</span></div>
     <div class="bar">
       <div class="timer"><div id="clock">10:00</div><div><div id="phase">A punt</div><div class="rot" id="round">Ronda 1 de 3</div></div></div>
       <div class="ctrls">
@@ -149,13 +151,18 @@ function draw(){
   ST.forEach(function(s,i){
     var grup=((i-round)%5+5)%5+1;
     var d=document.createElement('div'); d.className='st'; d.style.setProperty('--c',s.c);
-    d.innerHTML='<div class="em">'+s.e+'</div><h2>'+(i+1)+'. '+s.n+'</h2><span class="who">Grup '+'ABCDE'.charAt(grup-1)+'</span><div class="stt">'+fmt(left)+'</div><div class="mem">'+members(grup-1)+'</div><p>'+s.t+'</p>';
+    d.innerHTML='<div class="em">'+s.e+'</div><h2>'+(i+1)+'. '+s.n+'</h2><span class="who">Grup '+'ABCDE'.charAt(grup-1)+'</span><div class="stt">'+fmt(left)+'</div><div class="tn" data-g="'+(grup-1)+'"></div><div class="mem">'+members(grup-1)+'</div><p>'+s.t+'</p>';
     g.appendChild(d);
   });
   $('round').textContent='Ronda '+(round+1)+' de 3';
 }
 function fmt(s){var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r}
+function gsz(g){var a=G.groups&&G.groups[g];return a&&a.length?a.length:6}
+function who(g,i){var a=G.groups&&G.groups[g];return a&&a.length?esc(a[i%a.length]):'Persona '+(i+1)}
+function tIdx(g){var n=gsz(g);if(!started||phase!=='play')return 0;return Math.min(n-1,Math.floor((PLAY-left)/(PLAY/n)))}
+function sig(){var s='';for(var g=0;g<5;g++)s+=tIdx(g)+',';return s}
 function show(){
+  Array.prototype.forEach.call(document.querySelectorAll('.tn'),function(t){var g=+t.dataset.g,n=gsz(g),i=tIdx(g);t.innerHTML='🎵 Toca ara: <b>'+who(g,i)+'</b><br><small>Després: '+(i+1<n?who(g,i+1):'—')+'</small>'});
   $('clock').textContent=fmt(left);
   Array.prototype.forEach.call(document.querySelectorAll('.stt'),function(t){t.textContent=fmt(left)});
   var ch=phase==='change';
@@ -169,6 +176,7 @@ function beep(f,d){
    o.start();o.stop(ac.currentTime+d);}catch(e){}
 }
 function step(){
+  var s0=sig();
   left--;
   if(left<=0){
     if(phase==='play'){
@@ -179,6 +187,7 @@ function step(){
       phase='play'; left=PLAY; beep(880,.6);
     }
   }
+  if(phase==='play'&&sig()!==s0)beep(520,.25);
   show();
 }
 function setRound(r){
