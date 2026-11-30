@@ -67,6 +67,9 @@ ol.norms li:before{content:counter(n);position:absolute;left:16px;top:50%;transf
 .gcard ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:clamp(16px,1.8vw,26px);line-height:1.2}
 @keyframes gpop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .tn{background:#fff1d6;border-radius:12px;padding:6px 10px;font-size:clamp(14px,1.5vw,21px);line-height:1.25}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(10px,1.6vh,14px);opacity:.9}
+.nav button{padding:2px 12px;font-size:clamp(12px,2vh,16px);box-shadow:0 2px 0 #e8d7bd;border-radius:10px}
+.gcard li{cursor:pointer}.gcard li.abs{text-decoration:line-through;opacity:.45}
 .tn small{opacity:.75;font-size:.85em}
 label.cap{font-size:clamp(11px,1.7vh,15px);font-weight:600;opacity:.85}
 label.cap select{font:inherit;border:2px solid #e8d7bd;border-radius:8px;background:#fff;color:var(--ink);padding:0 2px}
@@ -173,7 +176,7 @@ ol.norms li{font-size:clamp(14px,2.8vh,24px);padding:clamp(6px,1.2vh,14px) 14px 
         <button class="ghost" id="gsave">💾 Desa els grups en un fitxer</button>
         <button class="ghost" id="gload">📂 Carrega els grups</button>
         <input type="file" id="gfile" accept=".json,application/json" style="display:none">
-        <div class="ihint" id="gmsg">Es fan 5 grups (A–E), com les 5 estacions. Els noms només es queden al teu navegador.</div>
+        <div class="ihint" id="gmsg">Es fan 5 grups (A–E), com les 5 estacions. Clica un nom per marcar-lo absent. Els noms només es queden al teu navegador.</div>
       </div>
     </div>
     <div class="ggrid" id="gout"></div>
@@ -198,25 +201,31 @@ function draw(){
   ST.forEach(function(s,i){
     var grup=((i-round)%5+5)%5+1;
     var d=document.createElement('div'); d.className='st'; d.style.setProperty('--c',s.c);
-    d.innerHTML='<div class="em">'+s.e+'</div><h2>'+(i+1)+'. '+s.n+'</h2><span class="who">Grup '+'ABCDE'.charAt(grup-1)+'</span><label class="cap">👤 <select class="capsel" data-s="'+i+'">'+[1,2,3,4,5,6].map(function(k){return '<option'+(CAP[i]===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select> a la vegada</label><div class="stt" data-s="'+i+'">'+fmt(left)+'</div><div class="tn" data-s="'+i+'"></div><div class="mem">'+members(grup-1)+'</div><p>'+s.t+'</p>';
+    d.innerHTML='<div class="em">'+s.e+'</div><h2>'+(i+1)+'. '+s.n+'</h2><span class="who">Grup '+'ABCDE'.charAt(grup-1)+'</span><label class="cap">👤 <select class="capsel" data-s="'+i+'">'+[1,2,3,4,5,6].map(function(k){return '<option'+(CAP[i]===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select> a la vegada</label><div class="stt" data-s="'+i+'">'+fmt(left)+'</div><div class="tn" data-s="'+i+'"></div><div class="nav" data-s="'+i+'"><button class="ghost nv" data-s="'+i+'" data-d="-1" title="Alumne anterior">◀</button><span>alumnes</span><button class="ghost nv" data-s="'+i+'" data-d="1" title="Salta a l\'alumne següent">▶</button></div><div class="mem">'+members(grup-1)+'</div><p>'+s.t+'</p>';
     g.appendChild(d);
   });
+  Array.prototype.forEach.call(document.querySelectorAll('.nv'),function(b){b.onclick=function(){var i=+b.dataset.s,d=+b.dataset.d,n=baseIdx(i)+OFF[i]+d;if(n>=0&&n<turnsOf(i)){OFF[i]+=d;show()}}});
   Array.prototype.forEach.call(document.querySelectorAll('.capsel'),function(x){x.onchange=function(){CAP[+x.dataset.s]=parseInt(x.value,10);try{localStorage.setItem('ei-cap-v1',JSON.stringify(CAP))}catch(e){}show()}});
   $('round').textContent='Ronda '+(round+1)+' de 3';
   show();
 }
 function fmt(s){var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r}
-function gsz(g){var a=G.groups&&G.groups[g];return a&&a.length?a.length:6}
+function present(g){var a=G.groups&&G.groups[g];return a&&a.length?a.filter(function(x){return !(G.absent&&G.absent[x])}):null}
+var OFF=[0,0,0,0,0];
+function gsz(g){var p=present(g);return p?p.length:6}
 function gOf(i){return ((i-round)%5+5)%5}
-function who(g,i){var a=G.groups&&G.groups[g];return a&&a.length?esc(a[i]):'Persona '+(i+1)}
+function who(g,i){var p=present(g);return p?esc(p[i]):'Persona '+(i+1)}
 function turnsOf(i){return Math.max(1,Math.ceil(gsz(gOf(i))/CAP[i]))}
-function tIdx(i){var t=turnsOf(i);if(!started||phase!=='play')return 0;return Math.min(t-1,Math.floor((PLAY-left)/(PLAY/t)))}
+function baseIdx(i){var t=turnsOf(i);if(!started||phase!=='play')return 0;return Math.min(t-1,Math.floor((PLAY-left)/(PLAY/t)))}
+function tIdx(i){return Math.max(0,Math.min(turnsOf(i)-1,baseIdx(i)+OFF[i]))}
+function refresh(){if(!started){recalc();left=PLAY}draw()}
 function turnLeft(i){var t=turnsOf(i),tl=PLAY/t;if(phase!=='play')return left;if(!started)return Math.round(tl);return Math.max(0,Math.ceil(tl*(tIdx(i)+1)-(PLAY-left)))}
 function pick(g,from,cnt){var o=[],n=gsz(g);for(var k=0;k<cnt;k++)if(from+k<n)o.push(who(g,from+k));return o}
 function sig(){var s='';for(var i=0;i<5;i++)s+=tIdx(i)+',';return s}
 function show(){
   Array.prototype.forEach.call(document.querySelectorAll('.tn'),function(t){
     var i=+t.dataset.s,g=gOf(i),n=gsz(g),c=CAP[i],T=turnsOf(i),k=tIdx(i);
+    var nv=document.querySelector('.nav[data-s="'+i+'"]');if(nv)nv.style.display=T===1?'none':'flex';
     if(T===1){t.innerHTML='🎵 <b>Toca tot el grup</b><br><small>tots alhora</small>';return}
     var nx=pick(g,(k+1)*c,c);
     t.innerHTML='🎵 Toquen ara: <b>'+pick(g,k*c,c).join(', ')+'</b><br><small>'+(nx.length?'Després: '+nx.join(', '):'Ja han tocat tots')+' · torn '+(k+1)+'/'+T+'</small>';
@@ -239,7 +248,7 @@ function step(){
   if(left<=0){
     if(phase==='play'){
       phase='change'; left=CHANGE; beep(660,.6);
-      if(round<2){round++;draw();}
+      if(round<2){round++;OFF=[0,0,0,0,0];draw();}
       else{running=false;clearInterval(tick);$('go').textContent='▶ Inici';left=0;$('phase').textContent='Fi de les estacions!';$('clock').textContent='0:00';return;}
     }else{
       phase='play'; left=PLAY; beep(880,.6);
@@ -249,7 +258,7 @@ function step(){
   show();
 }
 function setRound(r){
-  round=Math.max(0,Math.min(2,r));started=false;recalc();phase='play';left=PLAY;
+  OFF=[0,0,0,0,0];round=Math.max(0,Math.min(2,r));started=false;recalc();phase='play';left=PLAY;
   running=false; clearInterval(tick); $('go').textContent='▶ Inici'; draw(); show();
 }
 $('go').onclick=function(){
@@ -352,30 +361,31 @@ function drawIn(){
 }
 var GK='ei-groups-v1',L5='ABCDE',GC=['#e4572e','#f2a007','#2a9d4a','#8e44ad','#d6336c'];
 function loadG(){try{return JSON.parse(localStorage.getItem(GK))||{names:'',groups:null}}catch(e){return{names:'',groups:null}}}
-var G=loadG();
+var G=loadG();if(!G.absent)G.absent={};
 function saveG(){try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function members(i){var a=G.groups&&G.groups[i];return a&&a.length?a.map(esc).join('<br>'):''}
+function members(i){var a=G.groups&&G.groups[i];return a&&a.length?a.map(function(x){return G.absent&&G.absent[x]?'<s style="opacity:.45">'+esc(x)+'</s>':esc(x)}).join('<br>'):''}
 function drawG(){
   var box=$('gout');box.innerHTML='';
   if(!G.groups)return;
   G.groups.forEach(function(a,i){
     var d=document.createElement('div');d.className='gcard';d.style.setProperty('--c',GC[i]);d.style.animationDelay=(i*90)+'ms';
-    d.innerHTML='<h3>Grup '+L5[i]+'</h3><span class="gn">'+a.length+' alumnes</span><ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+    d.innerHTML='<h3>Grup '+L5[i]+'</h3><span class="gn">'+a.length+' alumnes</span><ul>'+a.map(function(x){var ab=G.absent&&G.absent[x];return '<li class="'+(ab?'abs':'')+'" data-n="'+esc(x).replace(/"/g,'&quot;')+'" title="Clica per marcar absent">'+esc(x)+(ab?' · absent':'')+'</li>'}).join('')+'</ul>';
     box.appendChild(d);
   });
+  Array.prototype.forEach.call(box.querySelectorAll('li'),function(li){li.onclick=function(){var n=li.getAttribute('data-n').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&amp;/g,'&');G.absent=G.absent||{};if(G.absent[n])delete G.absent[n];else G.absent[n]=1;saveG();drawG();refresh()}});
 }
 function makeGroups(){
   var raw=$('gnames').value,n=raw.split(/\n/).map(function(x){return x.trim()}).filter(Boolean);
   if(!n.length){$('gmsg').textContent='Escriu o enganxa primer el llistat.';return}
   for(var i=n.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=n[i];n[i]=n[j];n[j]=t}
   var g=[[],[],[],[],[]];n.forEach(function(x,k){g[k%5].push(x)});
-  G={names:raw,groups:g};saveG();drawG();if(running)draw();else setRound(round);
+  G={names:raw,groups:g,absent:{}};saveG();drawG();if(running)draw();else setRound(round);
   $('gmsg').textContent=n.length+' alumnes repartits en 5 grups. Els grups ja surten a les estacions.';
 }
 $('gmake').onclick=makeGroups;
 $('gagain').onclick=makeGroups;
-$('gclear').onclick=function(){$('gnames').value='';G={names:'',groups:null};saveG();drawG();if(running)draw();else setRound(round);$('gmsg').textContent='Llistat esborrat.'};
+$('gclear').onclick=function(){$('gnames').value='';G={names:'',groups:null,absent:{}};saveG();drawG();if(running)draw();else setRound(round);$('gmsg').textContent='Llistat esborrat.'};
 $('gsave').onclick=function(){
   if(!G.groups){$('gmsg').textContent='Primer crea els grups.';return}
   var blob=new Blob([JSON.stringify(G)],{type:'application/json'}),a=document.createElement('a');
@@ -388,7 +398,7 @@ $('gfile').onchange=function(){
   var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();
   rd.onload=function(){try{var d=JSON.parse(rd.result);
     if(!d||!d.groups||d.groups.length!==5)throw 0;
-    G={names:d.names||'',groups:d.groups.map(function(a){return a.map(String)})};saveG();$('gnames').value=G.names;drawG();if(running)draw();else setRound(round);
+    G={names:d.names||'',groups:d.groups.map(function(a){return a.map(String)}),absent:d.absent||{}};saveG();$('gnames').value=G.names;drawG();if(running)draw();else setRound(round);
     $('gmsg').textContent='Grups carregats.';}catch(e){$('gmsg').textContent='El fitxer no és vàlid.'}};
   rd.readAsText(f);this.value='';
 };
