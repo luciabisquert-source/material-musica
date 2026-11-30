@@ -170,6 +170,9 @@ ol.norms li{font-size:clamp(14px,2.8vh,24px);padding:clamp(6px,1.2vh,14px) 14px 
         <button id="gmake">🎲 Crea els grups</button>
         <button class="ghost" id="gagain">🔀 Torna a barrejar</button>
         <button class="ghost" id="gclear">🗑️ Esborra</button>
+        <button class="ghost" id="gsave">💾 Desa els grups en un fitxer</button>
+        <button class="ghost" id="gload">📂 Carrega els grups</button>
+        <input type="file" id="gfile" accept=".json,application/json" style="display:none">
         <div class="ihint" id="gmsg">Es fan 5 grups (A–E), com les 5 estacions. Els noms només es queden al teu navegador.</div>
       </div>
     </div>
@@ -373,6 +376,22 @@ function makeGroups(){
 $('gmake').onclick=makeGroups;
 $('gagain').onclick=makeGroups;
 $('gclear').onclick=function(){$('gnames').value='';G={names:'',groups:null};saveG();drawG();if(running)draw();else setRound(round);$('gmsg').textContent='Llistat esborrat.'};
+$('gsave').onclick=function(){
+  if(!G.groups){$('gmsg').textContent='Primer crea els grups.';return}
+  var blob=new Blob([JSON.stringify(G)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='grups-instruments.json';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  $('gmsg').textContent='Fitxer desat (grups-instruments.json). Guarda\'l en un lloc privat.';
+};
+$('gload').onclick=function(){$('gfile').click()};
+$('gfile').onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){try{var d=JSON.parse(rd.result);
+    if(!d||!d.groups||d.groups.length!==5)throw 0;
+    G={names:d.names||'',groups:d.groups.map(function(a){return a.map(String)})};saveG();$('gnames').value=G.names;drawG();if(running)draw();else setRound(round);
+    $('gmsg').textContent='Grups carregats.';}catch(e){$('gmsg').textContent='El fitxer no és vàlid.'}};
+  rd.readAsText(f);this.value='';
+};
 $('gnames').value=G.names||'';
 drawG();
 drawIn();
