@@ -68,6 +68,8 @@ ol.norms li:before{content:counter(n);position:absolute;left:16px;top:50%;transf
 @keyframes gpop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .tn{background:#fff1d6;border-radius:12px;padding:6px 10px;font-size:clamp(14px,1.5vw,21px);line-height:1.25}
 .tn small{opacity:.75;font-size:.85em}
+label.cap{font-size:clamp(11px,1.7vh,15px);font-weight:600;opacity:.85}
+label.cap select{font:inherit;border:2px solid #e8d7bd;border-radius:8px;background:#fff;color:var(--ink);padding:0 2px}
 .mem{font-size:clamp(13px,1.3vw,18px);line-height:1.3;opacity:.85}
 label.mins{display:flex;align-items:center;gap:8px;font-weight:600;font-size:clamp(14px,1.5vw,20px)}
 label.mins select{font:inherit;padding:8px 10px;border-radius:12px;border:2px solid #e8d7bd;background:#fff;color:var(--ink)}
@@ -148,11 +150,11 @@ ol.norms li{font-size:clamp(14px,2.8vh,24px);padding:clamp(6px,1.2vh,14px) 14px 
 
   <section class="view" id="st">
     <div class="grid" id="grid"></div>
-    <div class="roles"><b>Rols del grup:</b><span>🎵 Músic: toca el repte i canvia de torn dins del grup</span><span>🔢 Ajudant de compte: dona el pols i el 1-2-3-4</span><span>🛡️ Guardià: vigila les normes</span><span>👀 La resta: escolta i es prepara</span></div>
+    <div class="roles"><b>Rols del grup:</b><span>🎵 Toquen els del torn (3 minuts)</span><span>🔢 Un company dona el pols: 1-2-3-4 en veu baixa</span><span>📝 La resta escolta i omple el portafoli</span></div>
     <div class="bar">
       <div class="timer"><div id="clock">10:00</div><div><div id="phase">A punt</div><div class="rot" id="round">Ronda 1 de 3</div></div></div>
       <div class="ctrls">
-        <label class="mins">⏱️ Minuts per estació <select id="mins"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select></label>
+        <label class="mins">⏱️ Minuts per torn <select id="mins"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
         <button class="ghost" id="prev">◀ Ronda</button>
         <button id="go">▶ Inici</button>
         <button class="ghost" id="reset">⟲ Reinicia</button>
@@ -177,13 +179,15 @@ ol.norms li{font-size:clamp(14px,2.8vh,24px);padding:clamp(6px,1.2vh,14px) 14px 
 <script>
 (function(){
 var ST=[
- {n:'Piano',e:'🎹',c:'#e4572e',t:"Troba el do central i toca l'acord de do (do-mi-sol). Després, l'escala de do amb la mà dreta."},
+ {n:'Piano',e:'🎹',c:'#e4572e',t:"Troba el do central i toca l'acord de do (do-mi-sol). Després, els acords C – F – G7 amb la mà esquerra (fitxa, cara B)."},
  {n:'Ukelele',e:'🌺',c:'#f2a007',t:"Digues les 4 cordes (sol, do, mi, la) i fes l'acord de do amb un sol dit."},
  {n:'Bateria',e:'🥁',c:'#2a9d4a',t:"Assenyala bombo, caixa i charles. Toca bombo-caixa-bombo-caixa en negres, 4 compassos."},
- {n:'Guitarra',e:'🎸',c:'#8e44ad',t:"Digues les 6 cordes de greu a agut (mi, la, re, sol, si, mi) i pulsa-les una a una amb el polze."},
- {n:'Làmines',e:'🎼',c:'#d6336c',t:"Troba el do i toca l'escala de do cap amunt i cap avall fins al fa."}
+ {n:'Guitarra',e:'🎸',c:'#8e44ad',t:"Posa l'acord de C i rasqueja 4 cops. Després C – G7 – F (fitxa, cara B)."},
+ {n:'Làmines',e:'🎼',c:'#d6336c',t:"Toca la tornada de Jingle Bells amb els noms de les notes (fitxa, cara B)."}
 ];
-var PLAY=600, CHANGE=60;
+var TURN=180, CHANGE=60, CAP=[2,2,1,2,6], PLAY=540;
+try{var cs=JSON.parse(localStorage.getItem('ei-cap-v1'));if(cs&&cs.length===5)CAP=cs}catch(e){}
+function recalc(){var m=0;for(var g=0;g<5;g++)m=Math.max(m,gsz(g));PLAY=TURN*Math.ceil(m/2)}
 var started=false, round=0, phase='play', left=PLAY, running=false, tick=null, ac=null;
 function $(id){return document.getElementById(id)}
 function draw(){
@@ -191,21 +195,31 @@ function draw(){
   ST.forEach(function(s,i){
     var grup=((i-round)%5+5)%5+1;
     var d=document.createElement('div'); d.className='st'; d.style.setProperty('--c',s.c);
-    d.innerHTML='<div class="em">'+s.e+'</div><h2>'+(i+1)+'. '+s.n+'</h2><span class="who">Grup '+'ABCDE'.charAt(grup-1)+'</span><div class="stt">'+fmt(left)+'</div><div class="tn" data-g="'+(grup-1)+'"></div><div class="mem">'+members(grup-1)+'</div><p>'+s.t+'</p>';
+    d.innerHTML='<div class="em">'+s.e+'</div><h2>'+(i+1)+'. '+s.n+'</h2><span class="who">Grup '+'ABCDE'.charAt(grup-1)+'</span><label class="cap">👤 <select class="capsel" data-s="'+i+'">'+[1,2,3,4,5,6].map(function(k){return '<option'+(CAP[i]===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select> a la vegada</label><div class="stt" data-s="'+i+'">'+fmt(left)+'</div><div class="tn" data-s="'+i+'"></div><div class="mem">'+members(grup-1)+'</div><p>'+s.t+'</p>';
     g.appendChild(d);
   });
+  Array.prototype.forEach.call(document.querySelectorAll('.capsel'),function(x){x.onchange=function(){CAP[+x.dataset.s]=parseInt(x.value,10);try{localStorage.setItem('ei-cap-v1',JSON.stringify(CAP))}catch(e){}show()}});
   $('round').textContent='Ronda '+(round+1)+' de 3';
   show();
 }
 function fmt(s){var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r}
 function gsz(g){var a=G.groups&&G.groups[g];return a&&a.length?a.length:6}
-function who(g,i){var a=G.groups&&G.groups[g];return a&&a.length?esc(a[i%a.length]):'Persona '+(i+1)}
-function tIdx(g){var n=gsz(g);if(!started||phase!=='play')return 0;return Math.min(n-1,Math.floor((PLAY-left)/(PLAY/n)))}
-function sig(){var s='';for(var g=0;g<5;g++)s+=tIdx(g)+',';return s}
+function gOf(i){return ((i-round)%5+5)%5}
+function who(g,i){var a=G.groups&&G.groups[g];return a&&a.length?esc(a[i]):'Persona '+(i+1)}
+function turnsOf(i){return Math.max(1,Math.ceil(gsz(gOf(i))/CAP[i]))}
+function tIdx(i){var t=turnsOf(i);if(!started||phase!=='play')return 0;return Math.min(t-1,Math.floor((PLAY-left)/(PLAY/t)))}
+function turnLeft(i){var t=turnsOf(i),tl=PLAY/t;if(phase!=='play')return left;if(!started)return Math.round(tl);return Math.max(0,Math.ceil(tl*(tIdx(i)+1)-(PLAY-left)))}
+function pick(g,from,cnt){var o=[],n=gsz(g);for(var k=0;k<cnt;k++)if(from+k<n)o.push(who(g,from+k));return o}
+function sig(){var s='';for(var i=0;i<5;i++)s+=tIdx(i)+',';return s}
 function show(){
-  Array.prototype.forEach.call(document.querySelectorAll('.tn'),function(t){var g=+t.dataset.g,n=gsz(g),i=tIdx(g);t.innerHTML='🎵 Toca ara: <b>'+who(g,i)+'</b><br><small>Després: '+(i+1<n?who(g,i+1):'—')+'</small>'});
+  Array.prototype.forEach.call(document.querySelectorAll('.tn'),function(t){
+    var i=+t.dataset.s,g=gOf(i),n=gsz(g),c=CAP[i],T=turnsOf(i),k=tIdx(i);
+    if(T===1){t.innerHTML='🎵 <b>Toca tot el grup</b><br><small>tots alhora</small>';return}
+    var nx=pick(g,(k+1)*c,c);
+    t.innerHTML='🎵 Toquen ara: <b>'+pick(g,k*c,c).join(', ')+'</b><br><small>'+(nx.length?'Després: '+nx.join(', '):'Ja han tocat tots')+' · torn '+(k+1)+'/'+T+'</small>';
+  });
   $('clock').textContent=fmt(left);
-  Array.prototype.forEach.call(document.querySelectorAll('.stt'),function(t){t.textContent=fmt(left)});
+  Array.prototype.forEach.call(document.querySelectorAll('.stt'),function(t){t.textContent=fmt(turnLeft(+t.dataset.s))});
   var ch=phase==='change';
   document.documentElement.style.setProperty('--tc',ch?'#e4572e':'#2a9d4a');
   $('phase').textContent=!started?'A punt':(ch?'Canvi d\'estació en silenci':'Toqueu!');
@@ -232,7 +246,7 @@ function step(){
   show();
 }
 function setRound(r){
-  started=false; round=Math.max(0,Math.min(2,r)); phase='play'; left=PLAY;
+  round=Math.max(0,Math.min(2,r));started=false;recalc();phase='play';left=PLAY;
   running=false; clearInterval(tick); $('go').textContent='▶ Inici'; draw(); show();
 }
 $('go').onclick=function(){
@@ -240,7 +254,7 @@ $('go').onclick=function(){
   else{started=true;running=true;tick=setInterval(step,1000);this.textContent='⏸ Pausa';beep(880,.4);}
   show();
 };
-$('mins').onchange=function(){PLAY=parseInt(this.value,10)*60;setRound(round)};
+$('mins').onchange=function(){TURN=parseInt(this.value,10)*60;setRound(round)};
 $('reset').onclick=function(){setRound(0)};
 $('next').onclick=function(){setRound(round+1)};
 $('prev').onclick=function(){setRound(round-1)};
@@ -353,16 +367,16 @@ function makeGroups(){
   if(!n.length){$('gmsg').textContent='Escriu o enganxa primer el llistat.';return}
   for(var i=n.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=n[i];n[i]=n[j];n[j]=t}
   var g=[[],[],[],[],[]];n.forEach(function(x,k){g[k%5].push(x)});
-  G={names:raw,groups:g};saveG();drawG();draw();
+  G={names:raw,groups:g};saveG();drawG();if(running)draw();else setRound(round);
   $('gmsg').textContent=n.length+' alumnes repartits en 5 grups. Els grups ja surten a les estacions.';
 }
 $('gmake').onclick=makeGroups;
 $('gagain').onclick=makeGroups;
-$('gclear').onclick=function(){$('gnames').value='';G={names:'',groups:null};saveG();drawG();draw();$('gmsg').textContent='Llistat esborrat.'};
+$('gclear').onclick=function(){$('gnames').value='';G={names:'',groups:null};saveG();drawG();if(running)draw();else setRound(round);$('gmsg').textContent='Llistat esborrat.'};
 $('gnames').value=G.names||'';
 drawG();
 drawIn();
-draw();show();
+recalc();left=PLAY;draw();show();
 })();
 </script>
 </body>
