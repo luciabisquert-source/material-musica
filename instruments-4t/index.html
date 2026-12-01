@@ -161,11 +161,11 @@ ol.norms li{font-size:clamp(14px,2.8vh,24px);padding:clamp(6px,1.2vh,14px) 14px 
 
   <section class="view" id="st">
     <div class="grid" id="grid"></div>
-    <div class="roles"><b>Rols del grup:</b><span>🎵 Toquen els del torn (3 minuts)</span><span>🔢 Un company dona el pols: 1-2-3-4 en veu baixa</span><span>📝 La resta escolta i omple el portafoli</span></div>
+    <div class="roles"><b>Rols del grup:</b><span>🎵 Toquen els del torn (2 minuts)</span><span>🔢 Un company dona el pols: 1-2-3-4 en veu baixa</span><span>📝 La resta escolta i omple el portafoli</span></div>
     <div class="bar">
       <div class="timer"><div id="clock">10:00</div><div><div id="phase">A punt</div><div class="rot" id="round">Ronda 1 de 3</div></div></div>
       <div class="ctrls">
-        <label class="mins">⏱️ Minuts per torn <select id="mins"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label class="mins">⏱️ Minuts per torn <select id="mins"><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <button class="ghost" id="prev">◀ Ronda</button>
         <button id="go">▶ Inici</button>
         <button class="ghost" id="reset">⟲ Reinicia</button>
@@ -195,11 +195,11 @@ ol.norms li{font-size:clamp(14px,2.8vh,24px);padding:clamp(6px,1.2vh,14px) 14px 
 var ST=[
  {n:'Piano',e:'🎹',c:'#e4572e',t:"Troba el do central i toca l'acord de do (do-mi-sol). Després, els acords de la nadala amb la mà esquerra (fitxa, cara B)."},
  {n:'Ukelele',e:'🌺',c:'#f2a007',t:"Fes l'acord de C amb un sol dit i rasqueja. Després C – F i els acords de la nadala (fitxa, cara B)."},
- {n:'Bateria',e:'🥁',c:'#2a9d4a',t:"Patró fàcil: bombo – caixa – bombo – caixa, 4 compassos (3 minuts per alumne)."},
+ {n:'Bateria',e:'🥁',c:'#2a9d4a',t:"Patró fàcil: bombo – caixa – bombo – caixa, 4 compassos (2 minuts per alumne)."},
  {n:'Guitarra',e:'🎸',c:'#8e44ad',t:"Posa l'acord de C i rasqueja 4 cops. Després els acords de la nadala (fitxa, cara B)."},
  {n:'Làmines',e:'🎼',c:'#d6336c',t:"Toca la tornada de Jingle Bells amb els noms de les notes (fitxa, cara B)."}
 ];
-var TURN=180, CHANGE=60, CAP=[2,2,1,2,6], PLAY=540;
+var TURN=120, CHANGE=60, CAP=[2,2,1,2,6], PLAY=540;
 try{var cs=JSON.parse(localStorage.getItem('ei-cap-v1'));if(cs&&cs.length===5)CAP=cs}catch(e){}
 function recalc(){var m=1;for(var i=0;i<5;i++)m=Math.max(m,turnsOf(i));PLAY=TURN*m}
 var started=false, round=0, phase='play', left=PLAY, running=false, tick=null, ac=null;
