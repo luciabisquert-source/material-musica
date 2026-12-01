@@ -163,7 +163,7 @@ ol.norms li{font-size:clamp(14px,2.8vh,24px);padding:clamp(6px,1.2vh,14px) 14px 
     <div class="grid" id="grid"></div>
     <div class="roles"><b>Rols del grup:</b><span>🎵 Toquen els del torn (2 minuts)</span><span>🔢 Un company dona el pols: 1-2-3-4 en veu baixa</span><span>📝 La resta escolta i omple el portafoli</span></div>
     <div class="bar">
-      <div class="timer"><div id="clock">10:00</div><div><div id="phase">A punt</div><div class="rot" id="round">Ronda 1 de 3</div></div></div>
+      <div class="timer"><div id="clock">10:00</div><div><div id="phase">A punt</div><div class="rot" id="round">Ronda 1 de 5</div></div></div>
       <div class="ctrls">
         <label class="mins">⏱️ Minuts per torn <select id="mins"><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <button class="ghost" id="prev">◀ Ronda</button>
@@ -239,7 +239,7 @@ function show(){
     var nx=pick(g,(k+1)*c,c);
     t.innerHTML='🎵 Toquen ara: <b>'+pick(g,k*c,c).join(', ')+'</b><br><small>'+(nx.length?'Després: '+nx.join(', '):'Ja han tocat tots')+' · torn '+(k+1)+'/'+T+'</small>';
   });
-  $('round').textContent='Ronda '+(round+1)+' de 3 · '+Math.round(PLAY/60)+' min';
+  $('round').textContent='Ronda '+(round+1)+' de 5 · '+Math.round(PLAY/60)+' min';
   $('clock').textContent=fmt(left);
   Array.prototype.forEach.call(document.querySelectorAll('.stt'),function(t){t.textContent=fmt(turnLeft(+t.dataset.s))});
   var ch=phase==='change';
@@ -258,7 +258,7 @@ function step(){
   if(left<=0){
     if(phase==='play'){
       phase='change'; left=CHANGE; beep(660,.6);
-      if(round<2){round++;OFF=[0,0,0,0,0];draw();}
+      if(round<4){round++;OFF=[0,0,0,0,0];draw();}
       else{running=false;clearInterval(tick);$('go').textContent='▶ Inici';left=0;$('phase').textContent='Fi de les estacions!';$('clock').textContent='0:00';return;}
     }else{
       recalc(); phase='play'; left=PLAY; beep(880,.6);
@@ -268,7 +268,7 @@ function step(){
   show();
 }
 function setRound(r){
-  OFF=[0,0,0,0,0];round=Math.max(0,Math.min(2,r));started=false;recalc();phase='play';left=PLAY;
+  OFF=[0,0,0,0,0];round=Math.max(0,Math.min(4,r));started=false;recalc();phase='play';left=PLAY;
   running=false; clearInterval(tick); $('go').textContent='▶ Inici'; draw(); show();
 }
 $('go').onclick=function(){
