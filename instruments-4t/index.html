@@ -218,8 +218,8 @@ function turnsOf(i){return Math.max(1,Math.ceil(gsz(gOf(i))/CAP[i]))}
 function baseIdx(i){var t=turnsOf(i);if(!started||phase!=='play')return 0;return Math.min(t-1,Math.floor((PLAY-left)/TURN))}
 function tIdx(i){return Math.max(0,Math.min(turnsOf(i)-1,baseIdx(i)+OFF[i]))}
 function refresh(){if(!started){recalc();left=PLAY}draw()}
-function done(i){return started&&phase==='play'&&(PLAY-left)>=turnsOf(i)*TURN}
-function turnLeft(i){if(phase!=='play')return left;if(!started)return TURN;if(done(i))return 0;return Math.max(0,Math.ceil(TURN*(tIdx(i)+1)-(PLAY-left)))}
+function done(i){return turnsOf(i)>1&&started&&phase==='play'&&(PLAY-left)>=turnsOf(i)*TURN}
+function turnLeft(i){if(phase!=='play')return left;if(turnsOf(i)===1)return started?left:PLAY;if(!started)return TURN;if(done(i))return 0;return Math.max(0,Math.ceil(TURN*(tIdx(i)+1)-(PLAY-left)))}
 function pick(g,from,cnt){var o=[],n=gsz(g);for(var k=0;k<cnt;k++)if(from+k<n)o.push(who(g,from+k));return o}
 function sig(){var s='';for(var i=0;i<5;i++)s+=tIdx(i)+',';return s}
 function show(){
@@ -227,7 +227,7 @@ function show(){
     var i=+t.dataset.s,g=gOf(i),n=gsz(g),c=CAP[i],T=turnsOf(i),k=tIdx(i);
     var nv=document.querySelector('.nav[data-s="'+i+'"]');if(nv)nv.style.display=(T===1||done(i))?'none':'flex';
     if(done(i)){t.innerHTML='✅ <b>Ja han tocat tots</b><br><small>Escolteu els companys i ompliu el portafoli</small>';return}
-    if(T===1){t.innerHTML='🎵 <b>Toca tot el grup</b><br><small>tots alhora</small>';return}
+    if(T===1){t.innerHTML='🎵 <b>Toca tot el grup</b><br><small>tots alhora, durant tota la ronda</small>';return}
     var nx=pick(g,(k+1)*c,c);
     t.innerHTML='🎵 Toquen ara: <b>'+pick(g,k*c,c).join(', ')+'</b><br><small>'+(nx.length?'Després: '+nx.join(', '):'Ja han tocat tots')+' · torn '+(k+1)+'/'+T+'</small>';
   });
