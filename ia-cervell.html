@@ -247,7 +247,7 @@ a{color:#7a55d1;font-weight:800}
   <div class="card coral">
     <span class="badge">Pas 3 · Bon ús o risc?</span>
     <h2>Què faries tu?</h2>
-    <p>Et donaré 6 situacions. Digues si és un <b>bon ús</b> de la IA o un <b>risc</b>. Després et dic per què.</p>
+    <p>Et donaré 10 situacions. Digues si és un <b>bon ús</b> de la IA o un <b>risc</b>. Després et dic per què.</p>
     <div class="score" id="score"></div>
     <div id="sortArea">
       <div class="sit" id="sit"></div>
@@ -480,14 +480,24 @@ a{color:#7a55d1;font-weight:800}
   sw('a');
 
   /* ---------- PAS 3: bon ús o risc ---------- */
-  var S=[
+  var POOL=[
     {t:'Li demano a la IA que m\'expliqui un tema que no entenc i després el resumeixo amb les meves paraules.',a:'good',f:'La IA t\'ajuda a entendre, però l\'esforç de pensar i resumir el fas tu. Així el cervell treballa.'},
     {t:'Li demano que faci els deures de mates i copio la resposta.',a:'risk',f:'Copiar i enganxar és el que feien els alumnes del grup ChatGPT. Treuràs bona nota als deures, però a l\'examen no t\'ho sabràs.'},
     {t:'Escric jo primer el meu text i després li demano que m\'ajudi a millorar-lo.',a:'good',f:'És l\'exemple que va donar millors resultats a l\'estudi: primer penses tu, després la IA et fa de suport.'},
     {t:'Copio la resposta de la IA sense comprovar si és correcta.',a:'risk',f:'La IA pot equivocar-se. La investigadora recomana preguntar-se: «Això és correcte? És el que volia?»'},
     {t:'Li demano que em faci preguntes per practicar abans d\'un examen i les contesto jo sol/a.',a:'good',f:'Aquí la IA és com un entrenador: les respostes les has de buscar tu, i això fa que ho recordis millor.'},
-    {t:'Li demano una redacció per a classe i la presento com si l\'hagués feta jo.',a:'risk',f:'No enganyes només el professor: t\'enganyes a tu mateix, perquè no aprens ni recordes res del que has «escrit».'}
+    {t:'Li demano una redacció per a classe i la presento com si l\'hagués feta jo.',a:'risk',f:'No enganyes només el professor: t\'enganyes a tu mateix, perquè no aprens ni recordes res del que has «escrit».'},
+    {t:'Li demano que em corregeixi les faltes d\'un text que he escrit jo, i miro per què eren faltes.',a:'good',f:'El text és teu i tu entens els errors. La IA fa de corrector, però aprens de les correccions.'},
+    {t:'Li demano un resum del tema i estudio només aquest resum, sense llegir el llibre ni els apunts.',a:'risk',f:'T\'estalvies l\'esforç de llegir i entendre, i el resum pot tenir errors. Sense esforç, els conceptes no s\'assimilen igual.'},
+    {t:'No entenc un exercici de mates: li demano que m\'expliqui els passos i després el repeteixo jo sol/a sense mirar.',a:'good',f:'Primer entens, després ho fas tu. El cervell treballa i per això ho recordaràs.'},
+    {t:'Faig una foto de l\'enunciat del problema i li demano directament la solució.',a:'risk',f:'Treuràs el deure, però a l\'examen no tindràs la IA. Això és el «deute cognitiu»: avui t\'estalvies pensar i després ho pagues.'},
+    {t:'Li demano idees per a un treball, però després decideixo jo què faig i ho escric amb les meves paraules.',a:'good',f:'La IA et dona punts de partida, però les decisions i l\'escriptura són teves. El treball tindrà detalls personals.'},
+    {t:'Si la IA em dona una dada, la comprovo en una altra font abans d\'usar-la.',a:'good',f:'La IA es pot equivocar amb molta seguretat. Comprovar-ho és fer pensament crític.'},
+    {t:'Em fio del que diu la IA perquè sempre sona molt segura.',a:'risk',f:'Que soni segura no vol dir que tingui raó. La investigadora recomana preguntar-se si és correcte i si és el que volies.'},
+    {t:'Escric a la IA el meu nom complet, el telèfon i fotos de la classe per fer un treball.',a:'risk',f:'Les dades personals i les fotos d\'altres persones no s\'haurien de compartir amb una IA. Protegeix la teva privacitat i la dels companys.'}
   ];
+  function pickRound(){var a=POOL.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a.slice(0,10)}
+  var S=pickRound();
   var si=0, sc=0, locked=false;
   function showSit(){
     locked=false;
@@ -516,7 +526,7 @@ a{color:#7a55d1;font-weight:800}
       var e=$('#sortEnd'); e.classList.remove('hide');
       var msg= sc>=5?'Ja tens clar quan la IA ajuda i quan et perjudica.':(sc>=3?'Vas pel bon camí. Rellegeix els errors i pensa\'n els motius.':'No passa res: justament per això fem aquesta activitat. Torna-ho a provar!');
       e.innerHTML='<h3>Has encertat '+sc+' de '+S.length+' 🎉</h3><p>'+msg+'</p><div class="tip">🔑 Regla d\'or: <b>primer penso jo, després la IA m\'ajuda</b>. Si la IA fa la feina per mi, no aprenc.</div><button class="btn ghost" id="again">Tornar a jugar</button>';
-      $('#again').addEventListener('click',function(){si=0;sc=0;e.classList.add('hide');$('#sortArea').classList.remove('hide');$('#score').classList.remove('hide');showSit();});
+      $('#again').addEventListener('click',function(){S=pickRound();si=0;sc=0;e.classList.add('hide');$('#sortArea').classList.remove('hide');$('#score').classList.remove('hide');showSit();});
     }
   });
   showSit();
