@@ -289,12 +289,14 @@ a{color:#7a55d1;font-weight:800}
 
   <div class="card">
     <h3>📋 Ja has acabat!</h3>
-    <p>Prem el botó per preparar les teves respostes. Després <b>copia-les i enganxa-les a Google Classroom</b>.</p>
+    <p>Prem el botó per preparar les teves respostes. Després <b>descarrega el document i adjunta'l a Google Classroom</b>.</p>
     <button class="btn alt" id="make">Preparar les meves respostes</button>
     <div id="finalWrap" class="hide">
       <div class="final-box" id="finalBox"></div>
-      <p style="margin-top:12px"><button class="btn" id="copy">📋 Copia el text</button> <span id="copyMsg" class="small" aria-live="polite"></span></p>
-      <p class="small">Si el botó no funciona, selecciona el text de la caixa amb el ratolí o el dit i copia'l.</p>
+      <p style="margin-top:12px"><button class="btn alt" id="dl">⬇️ Descarrega el document (.docx)</button> <span id="dlMsg" class="small" aria-live="polite"></span></p>
+      <p class="small">Després, a Classroom prem <b>«Afegeix o crea»</b> → <b>«Fitxer»</b> i adjunta el document descarregat. Lliura la tasca.</p>
+      <p style="margin-top:12px"><button class="btn ghost" id="copy">📋 O copia el text</button> <span id="copyMsg" class="small" aria-live="polite"></span></p>
+      <p class="small">Si el botó de copiar no funciona, selecciona el text de la caixa amb el ratolí o el dit i copia'l.</p>
     </div>
   </div>
   <div class="nav"><button class="btn ghost" data-go="3">← Enrere</button></div>
@@ -547,18 +549,82 @@ a{color:#7a55d1;font-weight:800}
     ['norm','4. Tres normes per a l\'institut'],
     ['crit','5. Hem de creure\'ns l\'estudi sense dubtar?']
   ];
-  var finalText='';
+  var finalText='', docParas=[];
   $('#make').addEventListener('click',function(){
     var nom=nomEl.value.trim()||'(sense nom)';
-    var out='ACTIVITAT: El meu cervell i la IA — Tutoria 2n ESO C\nNom: '+nom+'\nTest: '+scoreQ+' de '+Q1.length+' · Vertader o fals: '+scoreTF+' de '+TF.length+' · Completa les frases: '+scoreFill+' de '+FILL.length+' · Bon ús o risc: '+sc+' de '+S.length+'\n';
-    LBL.forEach(function(p){
-      var v=($('#r_'+p[0]).value||'').trim();
-      out+='\n'+p[1]+'\n'+(v||'(sense resposta)')+'\n';
+    var resum='Test: '+scoreQ+' de '+Q1.length+' · Vertader o fals: '+scoreTF+' de '+TF.length+' · Completa les frases: '+scoreFill+' de '+FILL.length+' · Bon ús o risc: '+sc+' de '+S.length;
+    var out='ACTIVITAT: El meu cervell i la IA — Tutoria 2n ESO C\nNom: '+nom+'\n'+resum+'\n';
+    docParas=[
+      {t:'El meu cervell i la IA',k:'title'},
+      {t:'Tutoria 2n ESO C · INS Ermengol IV',k:'sub'},
+      {t:'Nom: '+nom,k:'b'},
+      {t:'Data: '+new Date().toLocaleDateString('ca-ES'),k:'n'},
+      {t:'Resultats de les activitats',k:'h'},
+      {t:'Test: '+scoreQ+' de '+Q1.length,k:'n'},
+      {t:'Vertader o fals: '+scoreTF+' de '+TF.length,k:'n'},
+      {t:'Completa les frases: '+scoreFill+' de '+FILL.length,k:'n'},
+      {t:'Bon ús o risc: '+sc+' de '+S.length,k:'n'},
+      {t:'Les meves respostes',k:'h'}
+    ];
+    LBL.forEach(function(pp){
+      var v=($('#r_'+pp[0]).value||'').trim();
+      out+='\n'+pp[1]+'\n'+(v||'(sense resposta)')+'\n';
+      docParas.push({t:pp[1],k:'q'});
+      (v||'(sense resposta)').split(/\r?\n/).forEach(function(line){docParas.push({t:line,k:'n'})});
     });
     finalText=out;
     $('#finalBox').textContent=out;
     $('#finalWrap').classList.remove('hide');
     $('#finalWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+
+  /* ---------- generador de .docx (sense llibreries) ---------- */
+  var CRC=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+  function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+  function zipStore(files){
+    var enc=new TextEncoder(), chunks=[], central=[], offset=0;
+    function u16(v){return [v&255,(v>>>8)&255]} function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+    files.forEach(function(f){
+      var name=enc.encode(f.name), data=enc.encode(f.data), crc=crc32(data);
+      var lh=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0));
+      chunks.push(new Uint8Array(lh),name,data);
+      central.push({name:name,crc:crc,len:data.length,off:offset});
+      offset+=lh.length+name.length+data.length;
+    });
+    var cdStart=offset, cdSize=0;
+    central.forEach(function(c){
+      var h=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c.crc),u32(c.len),u32(c.len),u16(c.name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.off));
+      chunks.push(new Uint8Array(h),c.name); cdSize+=h.length+c.name.length;
+    });
+    chunks.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),u32(cdSize),u32(cdStart),u16(0))));
+    return new Blob(chunks,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  }
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
+  function para(t,o){
+    var rpr='<w:rPr>'+(o.b?'<w:b/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+'<w:sz w:val="'+o.sz+'"/></w:rPr>';
+    var ppr='<w:pPr><w:spacing w:before="'+(o.bf||0)+'" w:after="'+(o.af||80)+'"/>'+(o.line?'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="2" w:color="FF6F61"/></w:pBdr>':'')+'</w:pPr>';
+    return '<w:p>'+ppr+'<w:r>'+rpr+'<w:t xml:space="preserve">'+esc(t)+'</w:t></w:r></w:p>';
+  }
+  var KS={title:{b:1,sz:44,c:'0F8B8D',af:40},sub:{sz:24,c:'7A6A7E',af:200,line:1},b:{b:1,sz:24,af:40},n:{sz:24,af:80},h:{b:1,sz:30,c:'FF6F61',bf:240,af:100},q:{b:1,sz:24,c:'0F8B8D',bf:160,af:40}};
+  function buildDocx(paras){
+    var W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+    var body=paras.map(function(x){return para(x.t,KS[x.k]||KS.n)}).join('');
+    var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+'><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+    var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    return zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'word/document.xml',data:doc}]);
+  }
+  window.__buildDocx=buildDocx;
+  $('#dl').addEventListener('click',function(){
+    var msg=$('#dlMsg');
+    try{
+      var nom=(nomEl.value||'').trim().replace(/[^A-Za-zÀ-ÿ0-9 ._-]/g,'').trim()||'alumne';
+      var blob=buildDocx(docParas);
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Activitat IA - '+nom+'.docx';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+      msg.textContent='✅ Descarregat! Ara adjunta\'l a Classroom.';
+    }catch(e){msg.textContent='No s\'ha pogut descarregar. Fes servir el botó de copiar el text.'}
   });
   $('#copy').addEventListener('click',function(){
     var msg=$('#copyMsg');
