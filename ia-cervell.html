@@ -524,7 +524,7 @@ a{color:#7a55d1;font-weight:800}
     else{
       $('#sortArea').classList.add('hide'); $('#score').classList.add('hide');
       var e=$('#sortEnd'); e.classList.remove('hide');
-      var msg= sc>=5?'Ja tens clar quan la IA ajuda i quan et perjudica.':(sc>=3?'Vas pel bon camí. Rellegeix els errors i pensa\'n els motius.':'No passa res: justament per això fem aquesta activitat. Torna-ho a provar!');
+      var msg= sc>=8?'Ja tens clar quan la IA ajuda i quan et perjudica.':(sc>=5?'Vas pel bon camí. Rellegeix els errors i pensa\'n els motius.':'No passa res: justament per això fem aquesta activitat. Torna-ho a provar!');
       e.innerHTML='<h3>Has encertat '+sc+' de '+S.length+' 🎉</h3><p>'+msg+'</p><div class="tip">🔑 Regla d\'or: <b>primer penso jo, després la IA m\'ajuda</b>. Si la IA fa la feina per mi, no aprenc.</div><button class="btn ghost" id="again">Tornar a jugar</button>';
       $('#again').addEventListener('click',function(){S=pickRound();si=0;sc=0;e.classList.add('hide');$('#sortArea').classList.remove('hide');$('#score').classList.remove('hide');showSit();});
     }
