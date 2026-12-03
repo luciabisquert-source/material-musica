@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El teu cervell i la IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF6E9; --card:#FFFFFF; --ink:#3B2A3F; --muted:#7A6A7E;
+  --coral:#FF6F61; --coral-soft:#FFE1DD;
+  --mint:#27B8A5; --mint-soft:#D9F4EF;
+  --sun:#FFC93C; --sun-soft:#FFF0BF;
+  --lilac:#9B7EDE; --lilac-soft:#EBE2FF;
+  --line:#F0E2D0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:18px;line-height:1.55;
+  background-image:radial-gradient(circle at 10% 8%,var(--sun-soft) 0 90px,transparent 91px),radial-gradient(circle at 94% 20%,var(--mint-soft) 0 120px,transparent 121px),radial-gradient(circle at 4% 78%,var(--lilac-soft) 0 110px,transparent 111px);
+  background-attachment:fixed}
+h1,h2,h3{font-family:'Fredoka',sans-serif;line-height:1.15;margin:0 0 .4em}
+h1{font-size:2.2rem}
+h2{font-size:1.7rem}
+h3{font-size:1.25rem}
+p{margin:.4em 0 .8em}
+.wrap{max-width:780px;margin:0 auto;padding:18px 16px 70px}
+header.top{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+header.top .logo{font-size:2.4rem;background:var(--coral);border-radius:18px;width:62px;height:62px;display:grid;place-items:center;box-shadow:0 5px 0 #d9564a}
+header.top small{display:block;color:var(--muted);font-weight:700;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+
+/* progress */
+.steps{display:flex;gap:8px;margin:0 0 18px}
+.steps button{flex:1;border:0;border-radius:14px;padding:8px 4px;background:#fff;color:var(--muted);font:700 .8rem 'Nunito';cursor:pointer;border-bottom:4px solid var(--line)}
+.steps button .n{display:block;font:600 1.2rem 'Fredoka'}
+.steps button.done{background:var(--mint-soft);color:#12766a;border-color:var(--mint)}
+.steps button.on{background:var(--sun);color:var(--ink);border-color:#e0a800}
+.steps button:focus-visible,.btn:focus-visible,.opt:focus-visible,.gcard:focus-visible,.tab:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+
+.card{background:var(--card);border-radius:24px;padding:22px 22px 20px;margin:0 0 18px;box-shadow:0 6px 0 var(--line)}
+.card.mint{background:var(--mint-soft);box-shadow:0 6px 0 #b9e6df}
+.card.sun{background:var(--sun-soft);box-shadow:0 6px 0 #f1dd96}
+.card.lilac{background:var(--lilac-soft);box-shadow:0 6px 0 #d3c5f5}
+.card.coral{background:var(--coral-soft);box-shadow:0 6px 0 #f6c5bf}
+.badge{display:inline-block;font:600 .85rem 'Fredoka';background:var(--ink);color:#fff;border-radius:99px;padding:2px 12px;margin-bottom:8px;letter-spacing:.03em}
+
+.btn{font:600 1.1rem 'Fredoka';border:0;border-radius:16px;padding:12px 22px;cursor:pointer;background:var(--coral);color:#fff;box-shadow:0 5px 0 #d9564a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d9564a}
+.btn.alt{background:var(--mint);box-shadow:0 5px 0 #17897a}
+.btn.alt:active{box-shadow:0 2px 0 #17897a}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.hide{display:none!important}
+
+input[type=text],textarea{width:100%;font:600 1rem 'Nunito';padding:12px 14px;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--lilac)}
+label.q{display:block;font:600 1.1rem 'Fredoka';margin:16px 0 6px}
+label.q span{display:block;font:600 .9rem 'Nunito';color:var(--muted)}
+
+/* group cards */
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.gcard{border:3px solid transparent;border-radius:20px;padding:14px 8px;text-align:center;cursor:pointer;font:700 1rem 'Nunito';color:var(--ink);background:#fff}
+.gcard .em{display:block;font-size:2.4rem}
+.gcard.brain{background:var(--lilac-soft)} .gcard.goog{background:var(--sun-soft)} .gcard.gpt{background:var(--mint-soft)}
+.gcard.sel{border-color:var(--ink);transform:translateY(-3px)}
+.ginfo{background:#fff;border-radius:16px;padding:12px 16px;border-left:8px solid var(--ink);min-height:70px}
+
+/* bars */
+.bars{margin:10px 0}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bar .lab{width:120px;font-weight:800;font-size:.95rem}
+.bar .track{flex:1;background:#fff;border-radius:99px;height:34px;overflow:hidden;border:3px solid var(--line)}
+.bar .fill{height:100%;width:0;border-radius:99px;transition:width 1.3s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#fff;font:600 .95rem 'Fredoka'}
+.f-brain{background:var(--lilac)} .f-gpt{background:var(--mint)}
+
+/* dots */
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:12px 0;max-width:520px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--mint);transition:background .4s,transform .4s;display:block}
+.dots i.gone{background:#d8cfdc;transform:scale(.7)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:.95rem}
+.legend b{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+
+/* options */
+.opt{display:block;width:100%;text-align:left;font:700 1rem 'Nunito';background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 14px;margin:7px 0;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--lilac)}
+.opt.right{background:var(--mint-soft);border-color:var(--mint)}
+.opt.wrong{background:var(--coral-soft);border-color:var(--coral)}
+.fb{margin-top:6px;font-weight:700;font-size:.97rem}
+
+/* tabs */
+.tabs{display:flex;gap:10px;margin:10px 0}
+.tab{flex:1;border:3px solid var(--line);background:#fff;border-radius:16px;padding:10px;font:600 1rem 'Fredoka';cursor:pointer;color:var(--ink)}
+.tab.on{border-color:var(--ink);background:var(--sun)}
+.swap{display:flex;align-items:center;justify-content:center;gap:12px;font-size:2.2rem;margin:10px 0}
+.swap .arrow{font:600 1.6rem 'Fredoka';color:var(--coral)}
+.result{border-radius:18px;padding:14px 16px;background:#fff;border-left:8px solid var(--ink)}
+
+/* sorting */
+.sit{font:600 1.35rem/1.3 'Fredoka';background:#fff;border-radius:20px;padding:20px;margin:10px 0;min-height:110px;border:3px dashed var(--lilac)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score{font:600 1.1rem 'Fredoka';text-align:right;color:var(--muted)}
+
+.final-box{background:#fff;border:3px dashed var(--mint);border-radius:16px;padding:12px;white-space:pre-wrap;font-size:.95rem;max-height:340px;overflow:auto;margin-top:10px}
+.small{font-size:.88rem;color:var(--muted)}
+a{color:#7a55d1;font-weight:800}
+.tip{background:var(--sun-soft);border-radius:14px;padding:10px 14px;font-weight:700;margin:10px 0}
+@media(max-width:560px){
+  body{font-size:17px}h1{font-size:1.7rem}h2{font-size:1.4rem}
+  .groups{gap:8px}.gcard .em{font-size:1.9rem}.gcard{font-size:.88rem;padding:10px 4px}
+  .bar .lab{width:84px;font-size:.82rem}
+  .choices{grid-template-columns:1fr}
+  .dots{grid-template-columns:repeat(20,1fr);gap:3px}
+  .steps button{font-size:.68rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="logo" aria-hidden="true">🧠</div>
+  <div><small>Tutoria 2n ESO C</small><h1>El teu cervell i la IA</h1></div>
+</header>
+
+<nav class="steps" id="steps" aria-label="Passos"></nav>
+
+<!-- PAS 0 -->
+<section class="panel" data-step="0">
+  <div class="card sun">
+    <span class="badge">Benvinguda</span>
+    <h2>Fas servir la IA per als deures?</h2>
+    <p>Molts alumnes usen ChatGPT o altres IA per fer deures o preparar exàmens. Però… <b>què li passa al nostre cervell quan ho fem?</b> Uns investigadors del MIT ho van provar amb un experiment.</p>
+    <p>Aquesta activitat va <b>pas a pas</b>. No hi ha pressa i no hi ha nota: només cal que pensis.</p>
+  </div>
+  <div class="card">
+    <h3>Abans de començar</h3>
+    <p>✅ Has llegit la notícia de 3Cat? <a href="https://www.3cat.cat/3catinfo/chatgpt-afecta-el-cervell-dels-estudiants-que-es-el-deute-cognitiu/noticia/3368180/" target="_blank" rel="noopener">Obre-la aquí</a> si encara no.</p>
+    <label class="q" for="nom">Com et dius?<span>El teu nom només apareixerà al final, quan copiïs les teves respostes.</span></label>
+    <input type="text" id="nom" placeholder="Nom i cognom" autocomplete="off">
+    <div class="nav" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-go="1">Comencem! →</button></div>
+  </div>
+</section>
+
+<!-- PAS 1 -->
+<section class="panel hide" data-step="1">
+  <div class="card lilac">
+    <span class="badge">Pas 1 · L'experiment</span>
+    <h2>54 estudiants, 3 grups</h2>
+    <p>Els investigadors van demanar a 54 estudiants que escriguessin un assaig. Els van dividir en tres grups. <b>Toca cada grup</b> per veure què podia fer servir.</p>
+    <div class="groups">
+      <button class="gcard brain" data-g="brain"><span class="em">🧠</span>Només el cervell</button>
+      <button class="gcard goog" data-g="goog"><span class="em">🔍</span>Google</button>
+      <button class="gcard gpt" data-g="gpt"><span class="em">🤖</span>ChatGPT</button>
+    </div>
+    <div class="ginfo" id="ginfo" aria-live="polite">👆 Toca un grup per saber-ne més.</div>
+  </div>
+
+  <div class="card">
+    <h3>Què va passar al cervell?</h3>
+    <p>Mentre escrivien, els van fer un encefalograma: és una prova que mesura l'activitat del cervell. Compara el nombre de <b>connexions entre regions del cervell</b>.</p>
+    <div class="bars">
+      <div class="bar"><span class="lab">🧠 Només cervell</span><div class="track"><div class="fill f-brain" id="b1" data-w="100">100%</div></div></div>
+      <div class="bar"><span class="lab">🤖 ChatGPT</span><div class="track"><div class="fill f-gpt" id="b2" data-w="45">55% menys</div></div></div>
+    </div>
+    <button class="btn alt" id="showBars">Mostra el resultat</button>
+    <p class="small" style="margin-top:10px">El grup de Google en va tenir més que el de ChatGPT. Menys connexions vol dir que el cervell integra menys la informació.</p>
+  </div>
+
+  <div class="card coral">
+    <h3>I la memòria?</h3>
+    <p>Un minut després d'entregar l'escrit, els investigadors van preguntar als alumnes del grup ChatGPT si recordaven alguna frase del que havien «escrit».</p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="legend"><span><b style="background:var(--mint)"></b>Recorda alguna frase</span><span><b style="background:#d8cfdc"></b>No recorda cap frase</span></div>
+    <p style="margin-top:10px"><button class="btn" id="showDots">Imagina 100 alumnes</button></p>
+    <p id="dotsMsg" class="hide"><b>83 de cada 100</b> alumnes del grup ChatGPT no van recordar cap frase. Si no fas l'esforç, el cervell no s'ho queda.</p>
+  </div>
+
+  <div class="card">
+    <h3>Comprova què has entès</h3>
+    <div id="quiz1"></div>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="0">← Enrere</button><button class="btn" data-go="2">Següent →</button></div>
+</section>
+
+<!-- PAS 2 -->
+<section class="panel hide" data-step="2">
+  <div class="card sun">
+    <span class="badge">Pas 2 · Canvi de grups</span>
+    <h2>I si deixem la IA… o la comencem a fer servir?</h2>
+    <p>Abans d'acabar, els investigadors van intercanviar els grups i van demanar un nou treball sobre un tema que ja havien fet. <b>Tria un cas:</b></p>
+    <div class="tabs">
+      <button class="tab on" data-sw="a">Venien de ChatGPT</button>
+      <button class="tab" data-sw="b">Venien del cervell</button>
+    </div>
+    <div class="swap" aria-hidden="true"><span id="swFrom">🤖</span><span class="arrow">➜</span><span id="swTo">🧠</span></div>
+    <div class="result" id="swRes" style="border-color:var(--coral)" aria-live="polite"></div>
+  </div>
+
+  <div class="card mint">
+    <h3>💡 La millor manera, segons l'estudi</h3>
+    <p>Els millors resultats els van tenir els alumnes que <b>primer van pensar ells sols</b> i després van fer servir ChatGPT com a <b>ajuda</b>. Així la IA et fa treballar més, no menys.</p>
+  </div>
+
+  <div class="card lilac">
+    <h3>💳 Què és el «deute cognitiu»?</h3>
+    <p>Imagina que demanes diners en préstec: avui tens el que volies sense esforç, però <b>més endavant ho has de tornar</b>. Amb la IA passa una cosa semblant: avui t'estalvies pensar, però <b>la teva capacitat de pensar, recordar i ser creatiu es queda més fluixa</b>.</p>
+    <p class="small">Els autors de l'estudi li diuen «deute cognitiu». Cognitiu vol dir «del cervell i del pensament».</p>
+    <label class="q" for="r_deute">Explica el «deute cognitiu» amb un exemple teu<span>Per exemple, del teu dia a dia com a estudiant.</span></label>
+    <textarea id="r_deute" data-save="deute" placeholder="El deute cognitiu és com…"></textarea>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="1">← Enrere</button><button class="btn" data-go="3">Següent →</button></div>
+</section>
+
+<!-- PAS 3 -->
+<section class="panel hide" data-step="3">
+  <div class="card coral">
+    <span class="badge">Pas 3 · Bon ús o risc?</span>
+    <h2>Què faries tu?</h2>
+    <p>Et donaré 6 situacions. Digues si és un <b>bon ús</b> de la IA o un <b>risc</b>. Després et dic per què.</p>
+    <div class="score" id="score"></div>
+    <div id="sortArea">
+      <div class="sit" id="sit"></div>
+      <div class="choices" id="choices">
+        <button class="btn alt" data-ans="good">✅ Bon ús</button>
+        <button class="btn" data-ans="risk">⚠️ Risc</button>
+      </div>
+      <div class="result hide" id="sortFb" aria-live="polite" style="margin-top:12px"></div>
+      <div class="nav" style="justify-content:flex-end"><button class="btn ghost hide" id="nextSit">Següent situació →</button></div>
+    </div>
+    <div id="sortEnd" class="hide"></div>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="2">← Enrere</button><button class="btn" data-go="4">Següent →</button></div>
+</section>
+
+<!-- PAS 4 -->
+<section class="panel hide" data-step="4">
+  <div class="card mint">
+    <span class="badge">Pas 4 · Les teves conclusions</span>
+    <h2>Ara pensa tu</h2>
+    <p>Contesta amb frases completes. Pots fer servir l'inici de la frase que et donem.</p>
+
+    <label class="q" for="r_ben">1. Un benefici de la IA quan estudio és…</label>
+    <textarea id="r_ben" data-save="ben" placeholder="Un benefici és que… perquè…"></textarea>
+
+    <label class="q" for="r_risc">2. Un risc de la IA quan estudio és…</label>
+    <textarea id="r_risc" data-save="risc" placeholder="Un risc és que… perquè…"></textarea>
+
+    <label class="q" for="r_mi">3. Fins ara, jo feia servir la IA per… Després d'aquesta activitat, canviaré…<span>Si no la fas servir, explica què faràs si algun dia la fas servir.</span></label>
+    <textarea id="r_mi" data-save="mi" placeholder="Fins ara… A partir d'ara…"></textarea>
+
+    <label class="q" for="r_norm">4. Escriu 3 normes perquè els alumnes de l'institut facin servir bé la IA</label>
+    <textarea id="r_norm" data-save="norm" placeholder="Norma 1:&#10;Norma 2:&#10;Norma 3:"></textarea>
+
+    <div class="tip">🔎 Pensament crític: l'estudi només va tenir 54 estudiants i encara no l'han revisat altres experts. Hi ha qui diu que la mostra és massa petita.</div>
+    <label class="q" for="r_crit">5. Hem de creure's l'estudi sense dubtar? Per què creus que calen més estudis?</label>
+    <textarea id="r_crit" data-save="crit" placeholder="Crec que… perquè…"></textarea>
+  </div>
+
+  <div class="card">
+    <h3>📋 Ja has acabat!</h3>
+    <p>Prem el botó per preparar les teves respostes. Després <b>copia-les i enganxa-les a Google Classroom</b>.</p>
+    <button class="btn alt" id="make">Preparar les meves respostes</button>
+    <div id="finalWrap" class="hide">
+      <div class="final-box" id="finalBox"></div>
+      <p style="margin-top:12px"><button class="btn" id="copy">📋 Copia el text</button> <span id="copyMsg" class="small" aria-live="polite"></span></p>
+      <p class="small">Si el botó no funciona, selecciona el text de la caixa amb el ratolí o el dit i copia'l.</p>
+    </div>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="3">← Enrere</button></div>
+  <p class="small" style="margin-top:20px">Font: notícia de 3CatInfo del 19 de setembre de 2025, sobre l'estudi «Your brain on ChatGPT» del MIT Media Lab. Les respostes només es guarden en aquest navegador fins que les copiïs.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var $=function(s,c){return (c||document).querySelector(s)};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var NAMES=['Inici','L\'experiment','Canvi de grups','Bon ús o risc?','Conclusions'];
+  var cur=0, maxSeen=0;
+
+  /* ---------- guardat suau (si el navegador ho permet) ---------- */
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem('iacv_'+k); localStorage.setItem('iacv_'+k,v);}catch(e){return null} }
+
+  /* ---------- passos ---------- */
+  var stepsEl=$('#steps');
+  NAMES.forEach(function(n,i){
+    var b=document.createElement('button');
+    b.innerHTML='<span class="n">'+(i===0?'🏁':i)+'</span>'+n;
+    b.addEventListener('click',function(){go(i)});
+    stepsEl.appendChild(b);
+  });
+  function go(i){
+    cur=i; if(i>maxSeen) maxSeen=i;
+    $$('.panel').forEach(function(p){p.classList.toggle('hide',+p.dataset.step!==i)});
+    $$('#steps button').forEach(function(b,j){b.classList.toggle('on',j===i);b.classList.toggle('done',j<i)});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.go)})});
+  go(0);
+
+  /* ---------- PAS 1: grups ---------- */
+  var G={
+    brain:['#9B7EDE','🧠 <b>Només el cervell.</b> Escrivien tot sols, sense cap eina. Només feien servir el que sabien i el que pensaven.'],
+    goog:['#FFC93C','🔍 <b>Google.</b> Podien buscar informació a internet per fer l\'assaig. Havien de triar, llegir i entendre els resultats.'],
+    gpt:['#27B8A5','🤖 <b>ChatGPT.</b> Podien demanar a la IA que els ajudés a escriure. Aquest és el grup amb els resultats més preocupants.']
+  };
+  $$('.gcard').forEach(function(b){
+    b.addEventListener('click',function(){
+      $$('.gcard').forEach(function(x){x.classList.remove('sel')});
+      b.classList.add('sel');
+      var g=G[b.dataset.g], box=$('#ginfo');
+      box.style.borderColor=g[0]; box.innerHTML=g[1];
+    });
+  });
+
+  /* barres */
+  $('#showBars').addEventListener('click',function(){
+    ['b1','b2'].forEach(function(id){var e=document.getElementById(id);e.style.width=e.dataset.w+'%'});
+  });
+
+  /* punts */
+  var dots=$('#dots');
+  for(var d=0;d<100;d++){dots.appendChild(document.createElement('i'))}
+  $('#showDots').addEventListener('click',function(){
+    var all=$$('i',dots);
+    all.forEach(function(el,i){
+      if(i<83){ setTimeout(function(){el.classList.add('gone')},i*18); }
+    });
+    setTimeout(function(){$('#dotsMsg').classList.remove('hide')},83*18+200);
+  });
+
+  /* mini quiz */
+  var Q1=[
+    {q:'Quants estudiants van participar en l\'estudi?',o:['18','54','100'],a:1,f:'Eren 54 estudiants, dividits en tres grups.'},
+    {q:'Quin grup va tenir menys connexions al cervell?',o:['Només el cervell','Google','ChatGPT'],a:2,f:'El grup de ChatGPT va tenir fins a un 55% menys de connexions que el que només feia servir el cervell.'},
+    {q:'Què va passar amb la memòria del grup ChatGPT?',o:['Recordaven tot millor','El 83% no va recordar cap frase','No hi va haver cap diferència'],a:1,f:'Un minut després, el 83% no recordava cap frase de l\'escrit. Sense esforç, els conceptes no s\'assimilen igual.'}
+  ];
+  var qz=$('#quiz1');
+  Q1.forEach(function(it,qi){
+    var w=document.createElement('div'); w.style.marginBottom='14px';
+    w.innerHTML='<b>'+(qi+1)+'. '+it.q+'</b>';
+    var fb=document.createElement('div'); fb.className='fb'; fb.setAttribute('aria-live','polite');
+    it.o.forEach(function(t,oi){
+      var b=document.createElement('button'); b.className='opt'; b.textContent=t;
+      b.addEventListener('click',function(){
+        $$('.opt',w).forEach(function(x){x.classList.remove('right','wrong')});
+        if(oi===it.a){b.classList.add('right');fb.textContent='✅ Correcte! '+it.f}
+        else{b.classList.add('wrong');fb.textContent='🤔 Torna-ho a provar. Pista: rellegeix la notícia.'}
+      });
+      w.appendChild(b);
+    });
+    w.appendChild(fb); qz.appendChild(w);
+  });
+
+  /* ---------- PAS 2: canvi de grups ---------- */
+  var SW={
+    a:{from:'🤖',to:'🧠',col:'#FF6F61',t:'<b>Venien de ChatGPT i ara treballen sense IA.</b><br>La seva activitat cerebral <b>no es va recuperar del tot</b>. Era com si el cervell s\'hagués acostumat a no esforçar-se.'},
+    b:{from:'🧠',to:'🤖',col:'#27B8A5',t:'<b>Venien de treballar amb el cervell i ara poden fer servir ChatGPT.</b><br>Van mostrar <b>més activitat neuronal</b> i van fer servir l\'eina d\'una manera més activa i crítica. La IA els va ajudar, però ells continuaven manant.'}
+  };
+  function sw(k){
+    $$('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.sw===k)});
+    $('#swFrom').textContent=SW[k].from; $('#swTo').textContent=SW[k].to;
+    var r=$('#swRes'); r.innerHTML=SW[k].t; r.style.borderColor=SW[k].col;
+  }
+  $$('.tab').forEach(function(t){t.addEventListener('click',function(){sw(t.dataset.sw)})});
+  sw('a');
+
+  /* ---------- PAS 3: bon ús o risc ---------- */
+  var S=[
+    {t:'Li demano a la IA que m\'expliqui un tema que no entenc i després el resumeixo amb les meves paraules.',a:'good',f:'La IA t\'ajuda a entendre, però l\'esforç de pensar i resumir el fas tu. Així el cervell treballa.'},
+    {t:'Li demano que faci els deures de mates i copio la resposta.',a:'risk',f:'Copiar i enganxar és el que feien els alumnes del grup ChatGPT. Treuràs bona nota als deures, però a l\'examen no t\'ho sabràs.'},
+    {t:'Escric jo primer el meu text i després li demano que m\'ajudi a millorar-lo.',a:'good',f:'És l\'exemple que va donar millors resultats a l\'estudi: primer penses tu, després la IA et fa de suport.'},
+    {t:'Copio la resposta de la IA sense comprovar si és correcta.',a:'risk',f:'La IA pot equivocar-se. La investigadora recomana preguntar-se: «Això és correcte? És el que volia?»'},
+    {t:'Li demano que em faci preguntes per practicar abans d\'un examen i les contesto jo sol/a.',a:'good',f:'Aquí la IA és com un entrenador: les respostes les has de buscar tu, i això fa que ho recordis millor.'},
+    {t:'Li demano una redacció per a classe i la presento com si l\'hagués feta jo.',a:'risk',f:'No enganyes només el professor: t\'enganyes a tu mateix, perquè no aprens ni recordes res del que has «escrit».'}
+  ];
+  var si=0, sc=0, locked=false;
+  function showSit(){
+    locked=false;
+    $('#sit').textContent=S[si].t;
+    $('#score').textContent='Situació '+(si+1)+' de '+S.length+' · Encerts: '+sc;
+    $('#sortFb').classList.add('hide'); $('#nextSit').classList.add('hide');
+    $$('#choices .btn').forEach(function(b){b.disabled=false;b.style.opacity=1});
+  }
+  $$('#choices .btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(locked) return; locked=true;
+      var ok=b.dataset.ans===S[si].a; if(ok) sc++;
+      var fb=$('#sortFb'); fb.classList.remove('hide');
+      fb.style.borderColor=ok?'#27B8A5':'#FF6F61';
+      fb.innerHTML=(ok?'✅ <b>Molt bé!</b> ':'🤔 <b>Ho mirem?</b> ')+'Això és un <b>'+(S[si].a==='good'?'bon ús':'risc')+'</b>. '+S[si].f;
+      $$('#choices .btn').forEach(function(x){x.disabled=true;if(x!==b)x.style.opacity=.45});
+      $('#score').textContent='Situació '+(si+1)+' de '+S.length+' · Encerts: '+sc;
+      var nx=$('#nextSit'); nx.classList.remove('hide');
+      nx.textContent= si===S.length-1 ? 'Veure el resultat →' : 'Següent situació →';
+    });
+  });
+  $('#nextSit').addEventListener('click',function(){
+    if(si<S.length-1){si++;showSit();}
+    else{
+      $('#sortArea').classList.add('hide'); $('#score').classList.add('hide');
+      var e=$('#sortEnd'); e.classList.remove('hide');
+      var msg= sc>=5?'Ja tens clar quan la IA ajuda i quan et perjudica.':(sc>=3?'Vas pel bon camí. Rellegeix els errors i pensa\'n els motius.':'No passa res: justament per això fem aquesta activitat. Torna-ho a provar!');
+      e.innerHTML='<h3>Has encertat '+sc+' de '+S.length+' 🎉</h3><p>'+msg+'</p><div class="tip">🔑 Regla d\'or: <b>primer penso jo, després la IA m\'ajuda</b>. Si la IA fa la feina per mi, no aprenc.</div><button class="btn ghost" id="again">Tornar a jugar</button>';
+      $('#again').addEventListener('click',function(){si=0;sc=0;e.classList.add('hide');$('#sortArea').classList.remove('hide');$('#score').classList.remove('hide');showSit();});
+    }
+  });
+  showSit();
+
+  /* ---------- PAS 4: respostes ---------- */
+  $$('textarea[data-save]').forEach(function(t){
+    var v=ls(t.dataset.save); if(v) t.value=v;
+    t.addEventListener('input',function(){ls(t.dataset.save,t.value)});
+  });
+  var nomEl=$('#nom'); var nv=ls('nom'); if(nv) nomEl.value=nv;
+  nomEl.addEventListener('input',function(){ls('nom',nomEl.value)});
+
+  var LBL=[
+    ['deute','Explico el «deute cognitiu» amb un exemple meu'],
+    ['ben','1. Un benefici de la IA quan estudio és…'],
+    ['risc','2. Un risc de la IA quan estudio és…'],
+    ['mi','3. Fins ara feia servir la IA per… A partir d\'ara…'],
+    ['norm','4. Tres normes per a l\'institut'],
+    ['crit','5. Hem de creure\'ns l\'estudi sense dubtar?']
+  ];
+  var finalText='';
+  $('#make').addEventListener('click',function(){
+    var nom=nomEl.value.trim()||'(sense nom)';
+    var out='ACTIVITAT: El meu cervell i la IA — Tutoria 2n ESO C\nNom: '+nom+'\nBon ús o risc: '+sc+' encerts de '+S.length+'\n';
+    LBL.forEach(function(p){
+      var v=($('#r_'+p[0]).value||'').trim();
+      out+='\n'+p[1]+'\n'+(v||'(sense resposta)')+'\n';
+    });
+    finalText=out;
+    $('#finalBox').textContent=out;
+    $('#finalWrap').classList.remove('hide');
+    $('#finalWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  $('#copy').addEventListener('click',function(){
+    var msg=$('#copyMsg');
+    function ok(){msg.textContent='✅ Copiat! Ara enganxa-ho a Classroom.'}
+    function fail(){
+      try{
+        var r=document.createRange(); r.selectNodeContents($('#finalBox'));
+        var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        msg.textContent='Text seleccionat: prem Ctrl+C (o «Copia») per copiar-lo.';
+      }catch(e){msg.textContent='Selecciona el text de la caixa i copia\'l.'}
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(finalText).then(ok,fail);
+      }else fail();
+    }catch(e){fail()}
+  });
+})();
+</script>
+</body>
+</html>
