@@ -102,6 +102,15 @@ label.q span{display:block;font:600 .9rem 'Nunito';color:var(--muted)}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .score{font:600 1.1rem 'Fredoka';text-align:right;color:var(--muted)}
 
+.tfrow{background:#fff;border-radius:16px;padding:12px 14px;margin:10px 0}
+.tfrow .st{font-weight:700}
+.tfbtns{display:flex;gap:10px;margin-top:8px}
+.tfbtns .opt{margin:0;text-align:center}
+.fillrow{background:#fff;border-radius:16px;padding:12px 14px;margin:10px 0;line-height:2.1}
+.fillrow select{font:700 1rem 'Nunito';padding:5px 8px;border-radius:10px;border:3px solid var(--line);background:var(--sun-soft);color:var(--ink);max-width:100%}
+.fillrow select.ok{border-color:var(--mint);background:var(--mint-soft)}
+.fillrow select.ko{border-color:var(--coral);background:var(--coral-soft)}
+.fillrow .hint{display:block;font-size:.9rem;font-weight:700;line-height:1.4;color:var(--muted)}
 .final-box{background:#fff;border:3px dashed var(--mint);border-radius:16px;padding:12px;white-space:pre-wrap;font-size:.95rem;max-height:340px;overflow:auto;margin-top:10px}
 .small{font-size:.88rem;color:var(--muted)}
 a{color:#7a55d1;font-weight:800}
@@ -179,8 +188,27 @@ a{color:#7a55d1;font-weight:800}
   </div>
 
   <div class="card">
+    <span class="badge">Part A · Test</span>
     <h3>Comprova què has entès</h3>
     <div id="quiz1"></div>
+    <div class="tip hide" id="quizTot"></div>
+  </div>
+
+  <div class="card sun">
+    <span class="badge">Part B · Vertader o fals</span>
+    <h3>Vertader o fals?</h3>
+    <p>Llegeix cada frase i decideix si és vertadera o falsa segons la notícia.</p>
+    <div id="tf"></div>
+    <div class="tip hide" id="tfTot"></div>
+  </div>
+
+  <div class="card mint">
+    <span class="badge">Part C · Completa les frases</span>
+    <h3>Completa el text</h3>
+    <p>Tria la paraula o la dada correcta a cada forat. Atenció: hi ha paraules que sobren!</p>
+    <div id="fill"></div>
+    <p><button class="btn alt" id="fillCheck">Comprova</button> <button class="btn ghost" id="fillReset">Torna-ho a provar</button></p>
+    <div class="tip hide" id="fillTot" aria-live="polite"></div>
   </div>
   <div class="nav"><button class="btn ghost" data-go="0">← Enrere</button><button class="btn" data-go="2">Següent →</button></div>
 </section>
@@ -333,12 +361,16 @@ a{color:#7a55d1;font-weight:800}
     setTimeout(function(){$('#dotsMsg').classList.remove('hide')},83*18+200);
   });
 
-  /* mini quiz */
+  /* ---------- PAS 1: activitats de comprensió ---------- */
+  var scoreQ=0, scoreTF=0, scoreFill=0;
   var Q1=[
     {q:'Quants estudiants van participar en l\'estudi?',o:['18','54','100'],a:1,f:'Eren 54 estudiants, dividits en tres grups.'},
     {q:'Quin grup va tenir menys connexions al cervell?',o:['Només el cervell','Google','ChatGPT'],a:2,f:'El grup de ChatGPT va tenir fins a un 55% menys de connexions que el que només feia servir el cervell.'},
-    {q:'Què va passar amb la memòria del grup ChatGPT?',o:['Recordaven tot millor','El 83% no va recordar cap frase','No hi va haver cap diferència'],a:1,f:'Un minut després, el 83% no recordava cap frase de l\'escrit. Sense esforç, els conceptes no s\'assimilen igual.'}
+    {q:'Què va passar amb la memòria del grup ChatGPT?',o:['Recordaven tot millor','El 83% no va recordar cap frase','No hi va haver cap diferència'],a:1,f:'Un minut després, el 83% no recordava cap frase de l\'escrit. Sense esforç, els conceptes no s\'assimilen igual.'},
+    {q:'Què vol dir «deute cognitiu»?',o:['Que has de pagar per fer servir ChatGPT','Que estalviar esforç mental avui té un cost en les teves habilitats','Que els deures s\'acumulen'],a:1,f:'L\'esforç mental que t\'estalvies amb la IA tindria un cost: una pèrdua d\'habilitats més endavant.'},
+    {q:'Segons l\'estudi, quina és la millor manera de fer servir ChatGPT?',o:['Que ho faci tot ell','Primer pensar jo i després fer-lo servir com a ajuda','No fer-lo servir mai'],a:1,f:'Els millors resultats els van tenir els que van començar sense ChatGPT i després el van fer servir com a suport.'}
   ];
+  var answeredQ={};
   var qz=$('#quiz1');
   Q1.forEach(function(it,qi){
     var w=document.createElement('div'); w.style.marginBottom='14px';
@@ -348,13 +380,91 @@ a{color:#7a55d1;font-weight:800}
       var b=document.createElement('button'); b.className='opt'; b.textContent=t;
       b.addEventListener('click',function(){
         $$('.opt',w).forEach(function(x){x.classList.remove('right','wrong')});
-        if(oi===it.a){b.classList.add('right');fb.textContent='✅ Correcte! '+it.f}
-        else{b.classList.add('wrong');fb.textContent='🤔 Torna-ho a provar. Pista: rellegeix la notícia.'}
+        if(oi===it.a){b.classList.add('right');fb.textContent='✅ Correcte! '+it.f; answeredQ[qi]=true}
+        else{b.classList.add('wrong');fb.textContent='🤔 Torna-ho a provar. Pista: rellegeix la notícia.'; if(answeredQ[qi]!==true) answeredQ[qi]=false}
+        scoreQ=Object.keys(answeredQ).filter(function(k){return answeredQ[k]===true}).length;
+        var t=$('#quizTot'); t.classList.remove('hide'); t.textContent='Encerts al test: '+scoreQ+' de '+Q1.length;
       });
       w.appendChild(b);
     });
     w.appendChild(fb); qz.appendChild(w);
   });
+
+  /* vertader o fals */
+  var TF=[
+    {s:'L\'estudi va fer servir 54 estudiants.',a:true,f:'Els 54 estudiants es van dividir en tres grups.'},
+    {s:'Tots els grups podien fer servir ChatGPT.',a:false,f:'Un grup feia servir ChatGPT, un altre Google i un altre només el cervell.'},
+    {s:'Els investigadors van mesurar l\'activitat del cervell amb un encefalograma.',a:true,f:'L\'encefalograma va mostrar quantes connexions feia el cervell mentre escrivien.'},
+    {s:'El grup de ChatGPT tenia més connexions al cervell que el grup que no feia servir res.',a:false,f:'Al contrari: en tenia un 55% menys.'},
+    {s:'Els textos del grup ChatGPT eren més creatius i tenien més detalls personals.',a:false,f:'Eren més homogenis, amb un llenguatge menys divers i menys creativitat.'},
+    {s:'Quan es va retirar ChatGPT als alumnes del grup que l\'havia fet servir, el seu cervell es va recuperar del tot.',a:false,f:'La seva activitat cerebral no es va recuperar del tot.'},
+    {s:'Els millors resultats van ser dels alumnes que van començar sense ChatGPT i després el van fer servir com a ajuda.',a:true,f:'Primer el cervell, després la IA com a suport.'},
+    {s:'L\'estudi ja havia estat revisat per altres experts abans de donar-se a conèixer.',a:false,f:'Es va mostrar en estat preliminar, sense revisió d\'experts, i va rebre crítiques perquè la mostra és petita.'}
+  ];
+  var tfRes={};
+  var tfEl=$('#tf');
+  TF.forEach(function(it,i){
+    var r=document.createElement('div'); r.className='tfrow';
+    r.innerHTML='<div class="st">'+(i+1)+'. '+it.s+'</div>';
+    var bt=document.createElement('div'); bt.className='tfbtns';
+    var fb=document.createElement('div'); fb.className='fb'; fb.setAttribute('aria-live','polite');
+    [['Vertader',true],['Fals',false]].forEach(function(o){
+      var b=document.createElement('button'); b.className='opt'; b.textContent=o[0];
+      b.addEventListener('click',function(){
+        $$('.opt',bt).forEach(function(x){x.classList.remove('right','wrong')});
+        var ok=(o[1]===it.a); b.classList.add(ok?'right':'wrong');
+        fb.textContent=(ok?'✅ Correcte! ':'🤔 No exactament. ')+'És '+(it.a?'vertader':'fals')+': '+it.f;
+        tfRes[i]=ok;
+        scoreTF=Object.keys(tfRes).filter(function(k){return tfRes[k]}).length;
+        var t=$('#tfTot'); t.classList.remove('hide'); t.textContent='Encerts: '+scoreTF+' de '+TF.length+' (contestades: '+Object.keys(tfRes).length+')';
+      });
+      bt.appendChild(b);
+    });
+    r.appendChild(bt); r.appendChild(fb); tfEl.appendChild(r);
+  });
+
+  /* completa les frases */
+  var FILL=[
+    ['L\'estudi el va fer el ',0,' Media Lab.','MIT'],
+    ['Els investigadors van fer un ',0,' per mesurar l\'activitat del cervell.','encefalograma'],
+    ['El grup de ChatGPT va tenir un ',0,' menys de connexions que el grup que només feia servir el cervell.','55%'],
+    ['Un minut després d\'entregar l\'escrit, el ',0,' dels alumnes del grup ChatGPT no recordava cap frase.','83%'],
+    ['Molts alumnes del grup ChatGPT van acabar fent bàsicament ',0,' i enganxar.','copiar'],
+    ['Els millors resultats van ser dels alumnes que primer van fer servir el ',0,' i després ChatGPT com a suport.','cervell'],
+    ['Els autors diuen ',0,' cognitiu a l\'esforç mental que t\'estalvies avui però que acabes pagant amb menys habilitats.','deute'],
+    ['La investigadora diu que el gran perill és la ',0,', és a dir, confiar que la IA sempre ho farà per tu.','sobredependència']
+  ];
+  var BANK=['MIT','encefalograma','55%','83%','copiar','cervell','deute','sobredependència','Google','creativitat','40%','memòria'];
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+  var fillSel=[];
+  function buildFill(){
+    var box=$('#fill'); box.innerHTML=''; fillSel=[];
+    var bank=shuffle(BANK);
+    FILL.forEach(function(it,i){
+      var row=document.createElement('div'); row.className='fillrow';
+      row.appendChild(document.createTextNode((i+1)+'. '+it[0]));
+      var sel=document.createElement('select'); sel.setAttribute('aria-label','Forat '+(i+1));
+      var o0=document.createElement('option'); o0.value=''; o0.textContent='— tria —'; sel.appendChild(o0);
+      bank.forEach(function(w){var o=document.createElement('option');o.value=w;o.textContent=w;sel.appendChild(o)});
+      row.appendChild(sel); row.appendChild(document.createTextNode(it[2]));
+      box.appendChild(row); fillSel.push(sel);
+    });
+    $('#fillTot').classList.add('hide');
+  }
+  buildFill();
+  $('#fillCheck').addEventListener('click',function(){
+    var ok=0,empty=0;
+    fillSel.forEach(function(sel,i){
+      sel.classList.remove('ok','ko');
+      if(!sel.value){empty++;return}
+      if(sel.value===FILL[i][3]){sel.classList.add('ok');ok++}else sel.classList.add('ko');
+    });
+    scoreFill=ok;
+    var t=$('#fillTot'); t.classList.remove('hide');
+    t.textContent= empty? 'Encara tens '+empty+' forats per completar. Encerts fins ara: '+ok+' de '+FILL.length+'.' :
+      (ok===FILL.length?'🎉 Perfecte! Has encertat les '+FILL.length+' frases.':'Has encertat '+ok+' de '+FILL.length+'. Els forats en vermell són incorrectes: rellegeix la notícia i prova-ho un altre cop.');
+  });
+  $('#fillReset').addEventListener('click',function(){buildFill();scoreFill=0});
 
   /* ---------- PAS 2: canvi de grups ---------- */
   var SW={
@@ -430,7 +540,7 @@ a{color:#7a55d1;font-weight:800}
   var finalText='';
   $('#make').addEventListener('click',function(){
     var nom=nomEl.value.trim()||'(sense nom)';
-    var out='ACTIVITAT: El meu cervell i la IA — Tutoria 2n ESO C\nNom: '+nom+'\nBon ús o risc: '+sc+' encerts de '+S.length+'\n';
+    var out='ACTIVITAT: El meu cervell i la IA — Tutoria 2n ESO C\nNom: '+nom+'\nTest: '+scoreQ+' de '+Q1.length+' · Vertader o fals: '+scoreTF+' de '+TF.length+' · Completa les frases: '+scoreFill+' de '+FILL.length+' · Bon ús o risc: '+sc+' de '+S.length+'\n';
     LBL.forEach(function(p){
       var v=($('#r_'+p[0]).value||'').trim();
       out+='\n'+p[1]+'\n'+(v||'(sense resposta)')+'\n';
