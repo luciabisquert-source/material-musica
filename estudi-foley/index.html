@@ -63,9 +63,9 @@ button{font:inherit;cursor:pointer}
 .steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:700;line-height:1.3}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--sun);font-family:var(--font-display);font-size:1.2rem}
-.side{display:grid;gap:8px}
-.clock{background:var(--ink);color:var(--paper);border-radius:12px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.clock .time{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.3rem);color:var(--sun);font-variant-numeric:tabular-nums;line-height:1}
+.side{display:grid;gap:6px}
+.clock{background:var(--ink);color:var(--paper);border-radius:10px;padding:4px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.clock .time{font-family:var(--font-display);font-size:1.7rem;color:var(--sun);font-variant-numeric:tabular-nums;line-height:1}
 .clock.low .time{color:var(--poppy)}
 .clock .btns{display:flex;gap:6px;margin:0;flex-wrap:wrap}.clock .btn{padding:3px 10px;font-size:.85rem}
 .btn{border:2px solid var(--ink);background:var(--sun);color:var(--ink);border-radius:10px;padding:8px 16px;font-weight:800}
@@ -73,8 +73,8 @@ button{font:inherit;cursor:pointer}
 .clock .btn{border-color:var(--paper)}
 .btn:hover{filter:brightness(1.06)}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
-.teacher-note{background:#fff3c2;border:2px dashed var(--ink);border-radius:12px;padding:6px 10px;font-size:.8rem;line-height:1.3;position:relative}
-.teacher-note h3{font-size:.72rem;margin-bottom:2px;color:var(--poppy)}
+.teacher-note{background:#fff3c2;border:2px dashed var(--ink);border-radius:10px;padding:4px 10px;font-size:.8rem;line-height:1.3;position:relative}
+.teacher-note summary{cursor:pointer;font-family:var(--font-display);font-size:.72rem;color:var(--poppy);list-style:none}.teacher-note summary::-webkit-details-marker{display:none}.teacher-note summary::before{content:'+ '}.teacher-note[open] summary::before{content:'– '}.teacher-note[open] summary{margin-bottom:4px}
 .teacher-note p{margin:0 0 3px}.teacher-note p:last-child{margin:0}
 body.projeccio .teacher{display:none!important}
 body.projeccio .phase{grid-template-columns:1fr}
@@ -386,7 +386,7 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
      note:["Enllaça amb la propera activitat: els sons, igual que la música, poden canviar l'emoció d'una escena.","Pregunta: «Quin so faríeu servir per fer que aquesta escena tan alegre fos de por?»"]}
   ];
 
-  var state={phase:0,teacher:true,teams:6,len:32,cat:0,order:[0,1,2,3,4,5,6,7,8,9],roster:'',avoid:'',size:4,assign:true,groups:[],votes:[[],[],[]]};
+  var state={noteOpen:false,phase:0,teacher:true,teams:6,len:32,cat:0,order:[0,1,2,3,4,5,6,7,8,9],roster:'',avoid:'',size:4,assign:true,groups:[],votes:[[],[],[]]};
   var timer={left:0,run:false,id:null,ctx:null};
 
   var $=function(s){return document.querySelector(s)};
@@ -423,10 +423,11 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
       '<div class="side"><div class="clock" id="clock"><div class="time" id="time">'+clock(timer.left)+'</div>'+
       '<div class="btns"><button class="btn" id="tgo" type="button">'+(timer.run?"Pausa":"Comença")+'</button>'+
       '<button class="btn alt" id="trs" type="button">Reinicia</button></div></div>'+
-      '<div class="teacher-note teacher"><h3>Per a la professora</h3>'+note+tool+'</div></div>';
+      '<details class="teacher-note teacher" id="tnote"'+(state.noteOpen?" open":"")+'><summary>Per a la professora</summary>'+note+tool+'</details></div>';
     $("#prev").addEventListener("click",function(){go(state.phase-1)});
     $("#next").addEventListener("click",function(){go(state.phase+1)});
     $("#tgo").addEventListener("click",toggleTimer);
+    $("#tnote").addEventListener("toggle",function(){state.noteOpen=this.open});
     $("#trs").addEventListener("click",function(){resetTimer(true)});
     $("#clock").classList.toggle("low",timer.left>0&&timer.left<=30);
   }
