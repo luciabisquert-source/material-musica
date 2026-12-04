@@ -154,10 +154,6 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
       <h1>Estudi de Foley</h1>
       <p>Posem els sons a un curt d'animació. Sessió de 50 minuts per a 1r d'ESO, amb objectes de l'aula i res per imprimir.</p>
     </div>
-    <div class="modes" role="group" aria-label="Tipus de vista">
-      <button id="mProf" aria-pressed="true">Vista professora</button>
-      <button id="mProj" aria-pressed="false">Vista projecció</button>
-    </div>
   </div>
 </header>
 
@@ -583,12 +579,6 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
     [0,1,2].forEach(function(k){$("#t"+k).setAttribute("aria-selected",k===state.cat?"true":"false")});
   }
 
-  function setMode(prof){
-    state.teacher=prof;
-    document.body.classList.toggle("projeccio",!prof);
-    $("#mProf").setAttribute("aria-pressed",prof?"true":"false");
-    $("#mProj").setAttribute("aria-pressed",prof?"false":"true");
-  }
 
   function boot(saved){
     if(saved&&typeof saved==="object"){
@@ -600,8 +590,6 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
     $("#roster").value=state.roster;$("#avoid").value=state.avoid;$("#size").value=state.size;$("#assign").checked=!!state.assign;
     $("#nTeams").value=state.teams;$("#clipLen").value=state.len;
     timer.left=dur();
-    $("#mProf").addEventListener("click",function(){setMode(true)});
-    $("#mProj").addEventListener("click",function(){setMode(false)});
     $("#nTeams").addEventListener("input",function(){
       var v=Math.min(MAXT,Math.max(2,parseInt(this.value,10)||2));state.teams=v;state.groups=[];renderGroups();renderCuts();renderVotes();
     });
@@ -629,7 +617,6 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
       if(e.key==="ArrowRight")go(state.phase+1);
       if(e.key==="ArrowLeft")go(state.phase-1);
     });
-    setMode(state.teacher);
     renderTrack();renderPhase();renderGroups();renderCuts();renderVotes();
   }
 
