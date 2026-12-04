@@ -81,9 +81,9 @@ body.projeccio .phase{grid-template-columns:1fr}
 body.projeccio .side{grid-template-columns:1fr}
 
 /* seccions d'eines */
-section.tool{margin:54px 0 0}
-section.tool>h2{font-size:clamp(1.5rem,3.6vw,2.2rem);margin-bottom:6px}
-section.tool>.lead{margin:0 0 18px;max-width:62ch}
+details.tool{margin:14px 0 0;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:0 16px}
+details.tool>summary{cursor:pointer;display:flex;align-items:center;gap:12px;list-style:none;padding:10px 0}details.tool>summary::-webkit-details-marker{display:none}details.tool>summary::before{content:'+';display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--sun);font-family:var(--font-display);font-size:1.2rem;line-height:1}details.tool[open]>summary::before{content:'–'}details.tool[open]>summary{margin-bottom:6px;border-bottom:2px dashed var(--line)}details.tool>summary h2{font-size:clamp(1.2rem,3vw,1.7rem);margin:0}details.tool[open]{padding-bottom:18px}
+details.tool>.lead{margin:12px 0 16px;max-width:62ch}
 .panel{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:20px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 label{font-weight:800;display:block;margin-bottom:4px}
@@ -165,8 +165,7 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
   <article class="phase" id="phase" aria-live="polite"></article>
 
   <div class="teacher">
-  <section class="tool" id="curt">
-    <h2>El curt</h2>
+  <details class="tool" id="curt"><summary><h2>El curt</h2></summary>
     <p class="lead">Curt de 32 segons, ja retallat: dos Minions a l'oficina s'avorreixen, arruguen papers i els llancen a una paperera. Són accions petites i quotidianes, fàcils de sonoritzar amb el material de l'aula.</p>
     <div class="panel grid2">
       <div>
@@ -186,10 +185,9 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
         </ul>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="tool" id="material">
-    <h2>Material i normes</h2>
+  <details class="tool" id="material"><summary><h2>Material i normes</h2></summary>
     <div class="grid2">
       <div class="panel">
         <h3 style="font-size:1.1rem;margin-bottom:10px">Què cal</h3>
@@ -211,11 +209,10 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
         </ul>
       </div>
     </div>
-  </section>
+  </details>
   </div>
 
-  <section class="tool" id="equips">
-    <h2>Alumnat i grups</h2>
+  <details class="tool" id="equips"><summary><h2>Alumnat i grups</h2></summary>
     <p class="lead teacher">Escriu o enganxa la llista de la classe i genera els equips a l'atzar. La llista es queda al teu navegador i no s'envia enlloc.</p>
     <div class="panel teacher" id="rosterPanel">
       <div class="grid2">
@@ -262,10 +259,9 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
       <div class="role"><h3>Ull de falcó</h3><p>Mira el curt i avisa quan toca entrar. Vigila que ningú soni abans d'hora.</p></div>
     </div>
     <p class="teacher" style="margin-top:12px">Si surten equips de 3, uneix Director/a i Ull de falcó en una sola persona.</p>
-  </section>
+  </details>
 
-  <section class="tool" id="mapa">
-    <h2>Mapa de sorolls del curt</h2>
+  <details class="tool" id="mapa"><summary><h2>Mapa de sorolls del curt</h2></summary>
     <p class="lead">Moments del curt amb el so que més s'hi acostaria. Els segons són aproximats: ajusta'ls amb el curt a la pantalla.</p>
     <div class="star">So estrella: arrugar paper. Surt cap als segons 3, 11 i 21, i és el més fàcil de fer amb un full.</div>
     <div class="panel scroll">
@@ -290,10 +286,9 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
         </tbody>
       </table>
     </div>
-  </section>
+  </details>
 
-  <section class="tool" id="banc">
-    <h2>Banc de sorolls</h2>
+  <details class="tool" id="banc"><summary><h2>Banc de sorolls</h2></summary>
     <p class="lead">Idees per a quan un equip es bloqueja. Que provin sempre abans de decidir: l'objecte que menys sembla és el que sovint sona millor.</p>
     <div class="panel scroll">
       <table class="bank">
@@ -314,10 +309,9 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
         </tbody>
       </table>
     </div>
-  </section>
+  </details>
 
-  <section class="tool" id="vots">
-    <h2>Votació de la classe</h2>
+  <details class="tool" id="vots"><summary><h2>Votació de la classe</h2></summary>
     <p class="lead teacher">Compta les mans alçades i toca «+». Cada alumne vota un equip que no sigui el seu, amb els ulls tancats.</p>
     <div class="panel">
       <div class="tabs" role="tablist" aria-label="Premis">
@@ -328,7 +322,7 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
       <div class="votes" id="votes"></div>
       <div style="margin-top:16px"><button class="btn alt" id="resetVotes" type="button">Esborra els vots d'aquest premi</button></div>
     </div>
-  </section>
+  </details>
 
   <footer>
     L'activitat s'inspira en el treball dels artistes de foley, anomenats així per Jack Foley, pioner dels efectes de so de cinema. El curt és material de tercers: fes-lo servir només dins de l'aula.
@@ -612,6 +606,11 @@ footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
     });
     [0,1,2].forEach(function(k){$("#t"+k).addEventListener("click",function(){state.cat=k;renderVotes()})});
     $("#resetVotes").addEventListener("click",function(){state.votes[state.cat]=[0,0,0,0,0,0,0,0,0,0];renderVotes()});
+    document.addEventListener("click",function(e){
+      var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+      var t=document.getElementById(a.getAttribute("href").slice(1));
+      if(t&&t.tagName==="DETAILS")t.open=true;
+    });
     document.addEventListener("keydown",function(e){
       var tag=(e.target&&e.target.tagName)||"";
       if(tag==="INPUT")return;
