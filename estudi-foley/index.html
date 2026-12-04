@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudi de Foley</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: estudi de sonorització amb tira de pel·lícula. Verd bosc + groc claqueta + vermell rosella.
+   Layout: capçalera de tira de film, línia de temps de 50 min, panell de fase gran per projectar, eines a sota. */
+:root{
+  --paper:#eef3dc;
+  --card:#fbfdf3;
+  --ink:#123524;
+  --forest:#1f5c3f;
+  --sun:#ffc21a;
+  --poppy:#ec4a3a;
+  --sky:#2f9fc4;
+  --leaf:#7fc54e;
+  --line:#c9d6b0;
+  --font-display:"Bungee","Arial Black",Impact,sans-serif;
+  --font-body:"Nunito","Trebuchet MS",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-weight:500;font-size:18px;line-height:1.5}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--forest);font-weight:800}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+/* capçalera */
+.film{background:var(--ink);color:var(--paper);padding:34px 0 30px;position:relative}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='14'%3E%3Crect x='8' y='3' width='16' height='8' rx='2' fill='%23eef3dc'/%3E%3C/svg%3E") repeat-x}
+.film::before{top:6px}.film::after{bottom:6px}
+.film .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;padding-top:14px;padding-bottom:6px}
+.film h1{font-size:clamp(2.2rem,6vw,4rem);color:var(--sun);letter-spacing:.01em}
+.film p{margin:8px 0 0;max-width:46ch;font-weight:700;color:#dfe9c4}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.modes button{border:2px solid var(--paper);background:transparent;color:var(--paper);border-radius:999px;padding:8px 16px;font-weight:800}
+.modes button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+
+/* línia de temps */
+.rail{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink);padding:12px 0}
+.track{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.seg{flex:1 1 0;min-width:92px;border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:6px 8px;text-align:left;color:var(--ink);position:relative;overflow:hidden}
+.seg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--c)}
+.seg b{display:block;font-family:var(--font-display);font-weight:400;font-size:.8rem;padding-left:8px}
+.seg span{display:block;font-size:.8rem;font-weight:800;padding-left:8px;line-height:1.2}
+.seg[aria-current="step"]{background:var(--sun);transform:translateY(-3px);box-shadow:0 4px 0 var(--ink)}
+.seg.done{opacity:.6}
+
+/* panell de fase */
+.phase{margin:26px 0 10px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+.stage{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:24px 26px 26px;box-shadow:8px 8px 0 var(--c)}
+.stage .when{display:inline-block;font-family:var(--font-display);background:var(--c);color:#fff;padding:4px 12px;border-radius:8px;font-size:.95rem;margin-bottom:12px}
+.stage h2{font-size:clamp(1.8rem,4.6vw,3rem);margin-bottom:16px}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:700;line-height:1.3}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--sun);font-family:var(--font-display);font-size:1.2rem}
+.side{display:grid;gap:18px}
+.clock{background:var(--ink);color:var(--paper);border-radius:18px;padding:18px;text-align:center}
+.clock .time{font-family:var(--font-display);font-size:clamp(3rem,8vw,4.6rem);color:var(--sun);font-variant-numeric:tabular-nums;line-height:1}
+.clock.low .time{color:var(--poppy)}
+.clock .btns{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:var(--sun);color:var(--ink);border-radius:10px;padding:8px 16px;font-weight:800}
+.btn.alt{background:var(--card)}
+.clock .btn{border-color:var(--paper)}
+.btn:hover{filter:brightness(1.06)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.teacher-note{background:#fff3c2;border:2px dashed var(--ink);border-radius:14px;padding:14px 16px;font-size:.98rem;position:relative}
+.teacher-note h3{font-size:.9rem;margin-bottom:6px;color:var(--poppy)}
+.teacher-note p{margin:0 0 8px}.teacher-note p:last-child{margin:0}
+body.projeccio .teacher{display:none!important}
+body.projeccio .phase{grid-template-columns:1fr}
+body.projeccio .side{grid-template-columns:1fr}
+
+/* seccions d'eines */
+section.tool{margin:54px 0 0}
+section.tool>h2{font-size:clamp(1.5rem,3.6vw,2.2rem);margin-bottom:6px}
+section.tool>.lead{margin:0 0 18px;max-width:62ch}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+label{font-weight:800;display:block;margin-bottom:4px}
+input[type=number]{width:96px;font:inherit;font-weight:800;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.cuts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cuts li{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-weight:800}
+.cuts .tag{font-family:var(--font-display);color:#fff;border-radius:8px;padding:2px 10px;min-width:92px;text-align:center}
+.cuts .range{font-variant-numeric:tabular-nums;margin-left:auto}
+.bar{height:26px;border:2px solid var(--ink);border-radius:8px;display:flex;overflow:hidden;margin:14px 0}
+.bar i{display:block;border-right:2px solid var(--ink)}
+.bar i:last-child{border-right:0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:6px}
+.role{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px}
+.role h3{font-size:1rem;margin-bottom:4px;color:var(--forest)}
+.role p{margin:0;font-size:.98rem}
+table.bank{width:100%;border-collapse:collapse}
+table.bank th,table.bank td{text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);vertical-align:top}
+table.bank th{font-family:var(--font-display);font-weight:400;font-size:.85rem;color:var(--forest)}
+table.bank td:first-child{font-weight:800;width:34%}
+.scroll{overflow-x:auto}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{padding-left:34px;position:relative;font-weight:700}
+.rules li::before{content:"";position:absolute;left:0;top:4px;width:22px;height:22px;border-radius:50%;background:var(--leaf);border:2px solid var(--ink)}
+
+/* votació */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--sun)}
+.votes{display:grid;gap:10px}
+.vrow{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center}
+.vrow .name{font-family:var(--font-display);font-size:.95rem}
+.meter{height:30px;background:#fff;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--c);transition:width .25s}
+.vctl{display:flex;gap:6px;align-items:center}
+.vctl button{width:40px;height:40px;border-radius:10px;border:2px solid var(--ink);background:var(--sun);font-weight:800;font-size:1.2rem;line-height:1}
+.vctl button.minus{background:var(--card)}
+.vctl output{min-width:34px;text-align:center;font-family:var(--font-display);font-size:1.3rem}
+.vrow.lead .name::after{content:" ★"; color:var(--poppy)}
+
+.clip h3{font-size:1.2rem;margin-bottom:8px}
+.clip p{margin:0 0 10px}
+.warn{background:#ffe3df;border:2px solid var(--poppy);border-radius:12px;padding:10px 14px;font-size:.98rem}
+textarea{width:100%;font:inherit;font-weight:600;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;margin:0;padding-bottom:8px}
+.chk input{width:20px;height:20px;accent-color:var(--forest)}
+#gmsg{margin:6px 0 0;font-weight:800;min-height:1.4em}
+.gwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:18px}
+.gcard{background:var(--card);border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 var(--c)}
+.gcard h3{background:var(--c);color:#fff;font-size:1rem;padding:8px 12px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.gcard ul{list-style:none;margin:0;padding:10px 12px;display:grid;gap:6px}
+.gcard li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:800}
+.gcard li small{font-weight:700;color:var(--forest);font-size:.82rem;text-align:right}
+.cuts li{flex-wrap:wrap}
+.cuts .mem{flex:1 1 100%;font-weight:700;font-size:.92rem;color:var(--forest)}
+.mapa td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.star{background:#fff3c2;border:2px dashed var(--ink);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:700}
+footer{margin:60px 0 40px;font-size:.92rem;color:var(--forest)}
+@media (max-width:820px){.phase{grid-template-columns:1fr}.stage{padding:18px}.vrow{grid-template-columns:70px 1fr auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="film">
+  <div class="wrap">
+    <div>
+      <h1>Estudi de Foley</h1>
+      <p>Posem els sons a un curt d'animació. Sessió de 50 minuts per a 1r d'ESO, amb objectes de l'aula i res per imprimir.</p>
+    </div>
+    <div class="modes" role="group" aria-label="Tipus de vista">
+      <button id="mProf" aria-pressed="true">Vista professora</button>
+      <button id="mProj" aria-pressed="false">Vista projecció</button>
+    </div>
+  </div>
+</header>
+
+<div class="rail">
+  <div class="wrap"><div class="track" id="track" role="list" aria-label="Fases de la sessió"></div></div>
+</div>
+
+<main class="wrap">
+  <article class="phase" id="phase" aria-live="polite"></article>
+
+  <div class="teacher">
+  <section class="tool" id="curt">
+    <h2>El curt</h2>
+    <p class="lead">Curt de 32 segons, ja retallat: dos Minions a l'oficina s'avorreixen, arruguen papers i els llancen a una paperera. Són accions petites i quotidianes, fàcils de sonoritzar amb el material de l'aula.</p>
+    <div class="panel grid2">
+      <div>
+        <h3 style="font-size:1.1rem;margin-bottom:8px">Com preparar-lo</h3>
+        <ol>
+          <li>El fitxer porta so original (música i veus): <b>silencia'l</b> abans de projectar-lo, o treu-ne l'àudio.</li>
+          <li>Comprova-ho amb el projector connectat: no ha de sortir cap so.</li>
+          <li>Deixa'l a punt per reproduir-lo en bucle: l'usaràs a l'assaig i a l'estrena.</li>
+        </ol>
+      </div>
+      <div>
+        <h3 style="font-size:1.1rem;margin-bottom:8px">Què té de bo per a foley</h3>
+        <ul class="rules">
+          <li>Arrugar paper surt tres vegades: és el so estrella.</li>
+          <li>Hi ha una paperera real a l'aula per fer el cop de la boleta.</li>
+          <li>Només dos personatges i accions fàcils de seguir.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool" id="material">
+    <h2>Material i normes</h2>
+    <div class="grid2">
+      <div class="panel">
+        <h3 style="font-size:1.1rem;margin-bottom:10px">Què cal</h3>
+        <ul class="rules">
+          <li>Projector amb el curt de 32 s sense so</li>
+          <li>Altaveus només per si poses la gravació al final</li>
+          <li>Objectes de l'aula i de la motxilla (paper, estoig, llibres, bosses) i la paperera de l'aula</li>
+          <li>La llibreta de cada alumne: tot es fa a mà, sense fotocòpies</li>
+          <li>Opcional: mòbil o ordinador per gravar només l'àudio de la segona presa</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:1.1rem;margin-bottom:10px">Les 4 normes d'or</h3>
+        <ul class="rules">
+          <li>Sons suaus: res de cops forts ni de llançar objectes.</li>
+          <li>Cuidem el material dels companys.</li>
+          <li>Només sona el teu equip, al seu torn.</li>
+          <li>Quan la profe alça la mà, silenci total.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <section class="tool" id="equips">
+    <h2>Alumnat i grups</h2>
+    <p class="lead teacher">Escriu o enganxa la llista de la classe i genera els equips a l'atzar. La llista es queda al teu navegador i no s'envia enlloc.</p>
+    <div class="panel teacher" id="rosterPanel">
+      <div class="grid2">
+        <div>
+          <label for="roster">Llista de l'alumnat (un nom per línia)</label>
+          <textarea id="roster" rows="11" placeholder="Anna&#10;Pere&#10;Laia&#10;..."></textarea>
+        </div>
+        <div>
+          <label for="avoid">Parelles que no poden anar juntes (opcional, una per línia)</label>
+          <textarea id="avoid" rows="4" placeholder="Anna + Pere"></textarea>
+          <div class="row" style="margin-top:14px">
+            <div><label for="size">Alumnes per equip</label><input type="number" id="size" min="2" max="8" value="4"></div>
+            <label class="chk" for="assign"><input type="checkbox" id="assign" checked> Assigna rols</label>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <button class="btn" id="mk" type="button">Fes els grups</button>
+            <button class="btn alt" id="copyG" type="button">Copia els grups</button>
+            <button class="btn alt" id="clr" type="button">Esborra la llista</button>
+          </div>
+          <p id="gmsg" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <div class="gwrap" id="groups"></div>
+
+    <h3 style="font-size:1.3rem;margin:34px 0 8px">Ordre d'actuació</h3>
+    <p class="lead">Tots els equips sonoritzen el mateix curt i actuen per torns. L'ordre surt a l'atzar.</p>
+    <div class="panel">
+      <div class="row">
+        <div class="teacher"><label for="nTeams">Nombre d'equips</label><input type="number" id="nTeams" min="2" max="10" value="6"></div>
+        <div class="teacher"><label for="clipLen">Durada del curt (segons)</label><input type="number" id="clipLen" min="15" max="90" value="32"></div>
+        <button class="btn" id="shuffle" type="button">Barreja l'ordre</button>
+        <button class="btn alt teacher" id="copyCuts" type="button">Copia l'ordre</button>
+        <span id="copyMsg" role="status"></span>
+      </div>
+      <p id="total" class="teacher" style="margin:0 0 12px;font-weight:800"></p>
+      <ul class="cuts" id="cuts"></ul>
+    </div>
+    <h3 style="font-size:1.2rem;margin:26px 0 8px">Rols dins de cada equip (4 persones)</h3>
+    <div class="roles">
+      <div class="role"><h3>Director/a</h3><p>Compta «3, 2, 1, ara!» i fa un gest quan l'equip ha d'entrar.</p></div>
+      <div class="role"><h3>Sonoritzador/a 1</h3><p>Fa els sons principals amb un objecte.</p></div>
+      <div class="role"><h3>Sonoritzador/a 2</h3><p>Fa els sons de fons o de suport.</p></div>
+      <div class="role"><h3>Ull de falcó</h3><p>Mira el curt i avisa quan toca entrar. Vigila que ningú soni abans d'hora.</p></div>
+    </div>
+    <p class="teacher" style="margin-top:12px">Si surten equips de 3, uneix Director/a i Ull de falcó en una sola persona.</p>
+  </section>
+
+  <section class="tool" id="mapa">
+    <h2>Mapa de sorolls del curt</h2>
+    <p class="lead">Moments del curt amb el so que més s'hi acostaria. Els segons són aproximats: ajusta'ls amb el curt a la pantalla.</p>
+    <div class="star">So estrella: arrugar paper. Surt cap als segons 3, 11 i 21, i és el més fàcil de fer amb un full.</div>
+    <div class="panel scroll">
+      <table class="bank mapa">
+        <thead><tr><th>Segon</th><th>Què passa</th><th>Prova amb…</th></tr></thead>
+        <tbody>
+          <tr><td>0:00–0:02</td><td>Pla ample des de dalt: els dos Minions a l'escriptori</td><td>Bufar fluix o xiuxiuejar «xxxx» per fer l'aire</td></tr>
+          <tr><td>0:02–0:03</td><td>Un s'avorreix i toca amb el bolígraf</td><td>Picar suaument un bolígraf sobre la taula</td></tr>
+          <tr><td>0:03–0:05</td><td>Arruga un full de paper</td><td>Arrugar un full de paper</td></tr>
+          <tr><td>0:05–0:06</td><td>Llança la bola de paper</td><td>Un «fiu!» amb la veu o bellugar la mà per l'aire</td></tr>
+          <tr><td>0:06–0:07</td><td>La bola cau a la paperera</td><td>Deixar caure una boleta de paper dins la paperera de l'aula</td></tr>
+          <tr><td>0:07–0:08</td><td>S'alegren i criden</td><td>Veus de Minion amb paraules inventades (una sola veu per equip)</td></tr>
+          <tr><td>0:10–0:13</td><td>Ensenyen un paper amb dibuixos i n'arruguen un altre</td><td>Moure un full i arrugar-lo</td></tr>
+          <tr><td>0:13–0:14</td><td>Moviment molt ràpid de càmera</td><td>Bellugar un full amb un cop sec d'aire</td></tr>
+          <tr><td>0:14–0:16</td><td>Un prem botons d'un quadre i les cadires rellisquen</td><td>Clics d'un bolígraf de pulsador; rodar una cadira o un estoig</td></tr>
+          <tr><td>0:19–0:20</td><td>Un dit toca una carpeta</td><td>Picar amb un dit sobre una carpeta</td></tr>
+          <tr><td>0:21–0:23</td><td>Arruga un altre full i el llança</td><td>Arrugar paper i un «fiu!» amb la veu</td></tr>
+          <tr><td>0:25–0:26</td><td>Una bola gran de paper passa volant</td><td>Bellugar ràpid un full gros per l'aire</td></tr>
+          <tr><td>0:26–0:28</td><td>La paperera ja és plena de boles</td><td>Deixar caure una altra boleta a la paperera</td></tr>
+          <tr><td>0:28–0:30</td><td>Un riu, assenyala i la cadira gira</td><td>Riure i grinyolar la tapa d'una ampolla de plàstic</td></tr>
+          <tr><td>0:30–0:32</td><td>Primer pla avorrit amb un «oh»</td><td>Un «ooh» curt amb la veu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool" id="banc">
+    <h2>Banc de sorolls</h2>
+    <p class="lead">Idees per a quan un equip es bloqueja. Que provin sempre abans de decidir: l'objecte que menys sembla és el que sovint sona millor.</p>
+    <div class="panel scroll">
+      <table class="bank">
+        <thead><tr><th>Vols que soni…</th><th>Prova amb…</th></tr></thead>
+        <tbody>
+          <tr><td>Passes per l'herba o fulles</td><td>Arrugar a poc a poc un full de paper o una bossa de plàstic</td></tr>
+          <tr><td>Passes pel terra</td><td>Fer «caminar» dos dits sobre la taula</td></tr>
+          <tr><td>Vent</td><td>Bufar fluix dins un tub de cartró o una ampolla buida</td></tr>
+          <tr><td>Pluja</td><td>Picar molt suau amb les puntes dels dits sobre la taula</td></tr>
+          <tr><td>Ocells</td><td>Xiular o piular amb la veu (un so de veu per equip, la resta amb objectes)</td></tr>
+          <tr><td>Ales d'ocell o de papallona</td><td>Bellugar ràpid un mocador de paper o un full molt fi</td></tr>
+          <tr><td>Caiguda o cop suau</td><td>Deixar caure un estoig tou sobre una jaqueta doblegada</td></tr>
+          <tr><td>Rebot o salt</td><td>Picar amb el puny sobre una jaqueta doblegada</td></tr>
+          <tr><td>Alguna cosa cruixent</td><td>Aixafar amb la mà un got o una bossa de plàstic</td></tr>
+          <tr><td>Cosa que grinyola</td><td>Girar poc a poc la tapa d'una ampolla de plàstic</td></tr>
+          <tr><td>Moviment ràpid</td><td>Obrir i tancar la cremallera d'un estoig</td></tr>
+          <tr><td>Badall o ronc</td><td>La veu, amb molta gràcia</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool" id="vots">
+    <h2>Votació de la classe</h2>
+    <p class="lead teacher">Compta les mans alçades i toca «+». Cada alumne vota un equip que no sigui el seu, amb els ulls tancats.</p>
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="Premis">
+        <button role="tab" id="t0" aria-selected="true">So més real</button>
+        <button role="tab" id="t1" aria-selected="false">So més original</button>
+        <button role="tab" id="t2" aria-selected="false">Millor a temps</button>
+      </div>
+      <div class="votes" id="votes"></div>
+      <div style="margin-top:16px"><button class="btn alt" id="resetVotes" type="button">Esborra els vots d'aquest premi</button></div>
+    </div>
+  </section>
+
+  <footer>
+    L'activitat s'inspira en el treball dels artistes de foley, anomenats així per Jack Foley, pioner dels efectes de so de cinema. El curt és material de tercers: fes-lo servir només dins de l'aula.
+  </footer>
+</main>
+
+<script>
+(function(){
+  var COLORS=["#ec4a3a","#2f9fc4","#7fc54e","#e0a800","#b45fd0","#ef8a2a","#1f5c3f","#d6477f","#17a589","#8d6e63"];
+  var MAXT=10;
+  var PHASES=[
+    {a:0,b:5,t:"El repte",c:"#ec4a3a",steps:[
+      "Escolta la profe: a les pel·lícules, molts sons no es graven mentre es roda.",
+      "Mira com algú fa passes per l'herba només amb un full de paper.",
+      "Avui sereu sonoritzadors i sonoritzadores de cinema."],
+     note:["<b>Demostració:</b> arruga un full de paper per fer passes, pica amb els dits sobre la taula per fer pluja, bufa dins una ampolla per fer vent. Que endevinin cada so amb els ulls tancats.","Explica en dues frases què és el foley (sons fets a mà i afegits després, com els de les passes) i enllaça-ho amb la unitat: la música canvia l'emoció d'una escena; els sons la fan semblar real."]},
+    {a:5,b:11,t:"Mirem el curt sense so",c:"#2f9fc4",steps:[
+      "Mira el curt sense so. Només amb els ulls.",
+      "Torna'l a mirar i busca els moments que farien soroll: passes, vent, ocells, moviments.",
+      "Apunta a la llibreta 3 sorolls que sentiries."],
+     note:["Posa el curt (32 s) dues vegades, sense so. Entre les dues, pregunta «què sentiríeu en aquest moment?» perquè comencin a imaginar-ho.","Recull 3 o 4 respostes en veu alta abans de passar a la fase següent."]},
+    {a:11,b:14,t:"Equips i ordre",c:"#7fc54e",steps:[
+      "Seieu en equips de 4.",
+      "Repartiu els rols: Director/a, Sonoritzador/a 1, Sonoritzador/a 2 i Ull de falcó.",
+      "Mireu la pantalla: hi surten el vostre equip, el vostre rol i l'ordre d'actuació."],
+     note:["Fes els equips tu, per evitar que es triïn només entre amics. Escriu la llista a «Alumnat i grups» (més avall): fa els equips, reparteix els rols i treu l'ordre d'actuació. Pots projectar-ho.","Tots els equips sonoritzen el mateix curt: la comparació entre equips és el que fa gràcia a l'estrena."],tool:"#equips",toolName:"Obre alumnat i grups"},
+    {a:14,b:24,t:"Taller de sorolls",c:"#ffc21a",steps:[
+      "Mireu el curt: quins sorolls necessita?",
+      "Busqueu objectes a l'aula i a la motxilla. No trenqueu res!",
+      "Proveu cada objecte. Pregunteu-vos: «Sembla el so de veritat?»",
+      "Escriviu 3 línies: «Quan passa això, fem aquest so amb aquest objecte»."],
+     note:["Si un equip es bloqueja, ensenya'ls el «Mapa de sorolls» i el «Banc de sorolls». Passeja per les taules i fes-los provar abans d'escriure.","El full amb 3 línies és el seu guió. Tres línies són prou: l'important és que ho provin."],tool:"#mapa",toolName:"Obre el mapa de sorolls"},
+    {a:24,b:34,t:"Assaig",c:"#ef8a2a",steps:[
+      "La profe posa el curt sense so. Tots el mireu.",
+      "L'Ull de falcó diu «Ara!» quan comença el curt.",
+      "Els sonoritzadors fan els sons al ritme de la imatge.",
+      "Quan acaba el curt: silenci total.",
+      "Repetiu-ho 3 vegades. Cada cop, millor!"],
+     note:["És el moment amb més soroll. Pacta el senyal de silenci (mà alçada). Si no tens prou marge, fes dos torns: la meitat assaja i l'altra meitat mira i escolta.","Posa el curt en bucle. Pregunta a cada equip: «Va a temps? Es nota quin és el so?»"]},
+    {a:34,b:44,t:"Estrena",c:"#b45fd0",steps:[
+      "Silenci absolut. Els altres equips escolten.",
+      "Cada equip surt al seu torn i sonoritza el curt sencer.",
+      "Quan acaba, tothom aplaudeix i diu una cosa que li ha agradat.",
+      "Mentre actua un equip, els altres pensen a qui votaran."],
+     note:["Cada equip actua durant 32 s més un petit canvi de torn (calcula uns 20 s). L'eina d'ordre et diu el temps total. Si vas just, fes actuar els equips de dos en dos.","Si vols, grava només l'àudio d'alguns equips per escoltar-los al final, i només per a ús a classe."]},
+    {a:44,b:48,t:"Votació",c:"#d6477f",steps:[
+      "Pensa: quin equip ha fet l'escena més real?",
+      "No pots votar el teu propi equip.",
+      "Tanca els ulls i alça una mà quan la profe digui el número de l'equip.",
+      "Escoltem els guanyadors."],
+     note:["Fes la votació amb l'eina «Votació de la classe» (més avall). Hi ha tres premis; si tens poc temps, quedat-te'n amb un.","Remarca el que ha anat bé a tots els equips, sobretot als que no guanyen."],tool:"#vots",toolName:"Obre la votació"},
+    {a:48,b:50,t:"Tancament",c:"#1f5c3f",steps:[
+      "Acaba la frase: «Un sonoritzador serveix per…».",
+      "Pensa: si canviem els sons, canvia l'escena?"],
+     note:["Enllaça amb la propera activitat: els sons, igual que la música, poden canviar l'emoció d'una escena.","Pregunta: «Quin so faríeu servir per fer que aquesta escena tan alegre fos de por?»"]}
+  ];
+
+  var state={phase:0,teacher:true,teams:6,len:32,cat:0,order:[0,1,2,3,4,5,6,7,8,9],roster:'',avoid:'',size:4,assign:true,groups:[],votes:[[],[],[]]};
+  var timer={left:0,run:false,id:null,ctx:null};
+
+  var $=function(s){return document.querySelector(s)};
+  function pad(n){return n<10?"0"+n:""+n}
+  function fmt(s){return Math.floor(s/60)+":"+pad(Math.round(s%60))}
+  function clock(s){return pad(Math.floor(s/60))+":"+pad(s%60)}
+
+  // línia de temps
+  function renderTrack(){
+    var t=$("#track");t.innerHTML="";
+    PHASES.forEach(function(p,i){
+      var b=document.createElement("button");
+      b.className="seg"+(i<state.phase?" done":"");
+      b.style.setProperty("--c",p.c);
+      b.style.flexGrow=p.b-p.a;
+      b.setAttribute("role","listitem");
+      if(i===state.phase)b.setAttribute("aria-current","step");
+      b.innerHTML="<b>"+p.a+"–"+p.b+" min</b><span>"+p.t+"</span>";
+      b.addEventListener("click",function(){go(i)});
+      t.appendChild(b);
+    });
+  }
+
+  function renderPhase(){
+    var p=PHASES[state.phase],el=$("#phase");
+    var steps=p.steps.map(function(s){return "<li>"+s+"</li>"}).join("");
+    var note=p.note.map(function(n){return "<p>"+n+"</p>"}).join("");
+    var tool=p.tool?'<p><a href="'+p.tool+'">'+p.toolName+'</a></p>':"";
+    el.style.setProperty("--c",p.c);
+    el.innerHTML=
+      '<div class="stage"><span class="when">'+p.a+'–'+p.b+' min</span><h2>'+p.t+'</h2><ol class="steps">'+steps+'</ol>'+
+      '<div class="nav"><button class="btn alt" id="prev" type="button"'+(state.phase===0?" disabled":"")+'>Anterior</button>'+
+      '<button class="btn" id="next" type="button"'+(state.phase===PHASES.length-1?" disabled":"")+'>Següent fase</button></div></div>'+
+      '<div class="side"><div class="clock" id="clock"><div class="time" id="time">'+clock(timer.left)+'</div>'+
+      '<div class="btns"><button class="btn" id="tgo" type="button">'+(timer.run?"Pausa":"Comença")+'</button>'+
+      '<button class="btn alt" id="trs" type="button">Reinicia</button></div></div>'+
+      '<div class="teacher-note teacher"><h3>Per a la professora</h3>'+note+tool+'</div></div>';
+    $("#prev").addEventListener("click",function(){go(state.phase-1)});
+    $("#next").addEventListener("click",function(){go(state.phase+1)});
+    $("#tgo").addEventListener("click",toggleTimer);
+    $("#trs").addEventListener("click",function(){resetTimer(true)});
+    $("#clock").classList.toggle("low",timer.left>0&&timer.left<=30);
+  }
+
+  function go(i){
+    if(i<0||i>=PHASES.length)return;
+    state.phase=i;stopTimer();resetTimer(false);renderTrack();renderPhase();
+    var cur=document.querySelector('.seg[aria-current="step"]');
+    if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest",inline:"center"});
+  }
+
+  // temporitzador
+  function dur(){var p=PHASES[state.phase];return (p.b-p.a)*60}
+  function resetTimer(rerender){stopTimer();timer.left=dur();if(rerender)renderPhase();else{var t=$("#time");if(t)t.textContent=clock(timer.left)}}
+  function stopTimer(){timer.run=false;if(timer.id){clearInterval(timer.id);timer.id=null}}
+  function beep(){
+    try{
+      var a=timer.ctx;if(!a)return;
+      [0,0.35].forEach(function(d){
+        var o=a.createOscillator(),g=a.createGain();
+        o.frequency.value=d?880:660;g.gain.value=0.07;
+        o.connect(g);g.connect(a.destination);
+        o.start(a.currentTime+d);o.stop(a.currentTime+d+0.25);
+      });
+    }catch(e){}
+  }
+  function toggleTimer(){
+    if(timer.run){stopTimer();renderPhase();return}
+    try{if(!timer.ctx){timer.ctx=new (window.AudioContext||window.webkitAudioContext)()}if(timer.ctx.resume)timer.ctx.resume()}catch(e){}
+    if(timer.left<=0)timer.left=dur();
+    timer.run=true;
+    timer.id=setInterval(function(){
+      timer.left=Math.max(0,timer.left-1);
+      var t=$("#time"),c=$("#clock");
+      if(t)t.textContent=clock(timer.left);
+      if(c)c.classList.toggle("low",timer.left>0&&timer.left<=30);
+      if(timer.left===0){stopTimer();beep();renderPhase()}
+    },1000);
+    renderPhase();
+  }
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function norm(s){return s.trim().toLowerCase()}
+  function parseNames(){
+    var seen={},out=[];
+    $("#roster").value.split(/\n|;/).forEach(function(l){var n=l.trim();if(n&&!seen[norm(n)]){seen[norm(n)]=1;out.push(n)}});
+    return out;
+  }
+  function parseAvoid(){
+    var out=[];
+    $("#avoid").value.split(/\n/).forEach(function(l){
+      var p=l.split(/\+|\//).map(function(x){return norm(x)}).filter(Boolean);
+      for(var i=0;i<p.length;i++)for(var j=i+1;j<p.length;j++)out.push([p[i],p[j]]);
+    });
+    return out;
+  }
+  function rolesFor(n){
+    if(n>=4){var r=["Director/a","Sonoritzador/a 1","Sonoritzador/a 2","Ull de falcó"];for(var k=3;r.length<n;k++)r.push("Sonoritzador/a "+k);return r}
+    if(n===3)return["Director/a i Ull de falcó","Sonoritzador/a 1","Sonoritzador/a 2"];
+    return["Director/a i Ull de falcó","Sonoritzador/a"];
+  }
+  function saveRoster(){
+    try{localStorage.setItem("foley-alumnat",JSON.stringify({roster:$("#roster").value,avoid:$("#avoid").value,size:state.size}))}catch(e){}
+  }
+  function makeGroups(){
+    var msg=$("#gmsg"),names=parseNames();
+    state.roster=$("#roster").value;state.avoid=$("#avoid").value;
+    state.size=Math.min(8,Math.max(2,parseInt($("#size").value,10)||4));
+    state.assign=$("#assign").checked;
+    saveRoster();
+    if(names.length<4){msg.textContent="Escriu almenys 4 noms (un per línia).";return}
+    var g=Math.min(MAXT,Math.max(2,Math.ceil(names.length/state.size)));
+    var avoid=parseAvoid(),best=null,ok=false,tries=0;
+    while(tries<3000&&!ok){
+      tries++;
+      var s=shuf(names),groups=[];for(var i=0;i<g;i++)groups.push([]);
+      s.forEach(function(n,i){groups[i%g].push(n)});
+      var bad=0;
+      avoid.forEach(function(p){groups.forEach(function(G){var l=G.map(norm);if(l.indexOf(p[0])>-1&&l.indexOf(p[1])>-1)bad++})});
+      best=groups;if(bad===0)ok=true;
+    }
+    state.groups=best.map(function(G){
+      var roles=state.assign?shuf(rolesFor(G.length)):null;
+      return G.map(function(n,i){return {n:n,r:roles?roles[i]:""}});
+    });
+    state.teams=g;$("#nTeams").value=g;
+    newOrder();renderGroups();renderCuts();renderVotes();
+    msg.textContent=(ok?"":"No he pogut separar totes les parelles; revisa'n la llista. ")+names.length+" alumnes en "+g+" equips.";
+  }
+  function renderGroups(){
+    var w=$("#groups");w.innerHTML="";
+    state.groups.forEach(function(G,i){
+      var d=document.createElement("div");d.className="gcard";d.style.setProperty("--c",COLORS[i%COLORS.length]);
+      d.innerHTML="<h3>Equip "+(i+1)+"</h3><ul>"+G.map(function(m){return "<li><span>"+esc(m.n)+"</span>"+(m.r?"<small>"+esc(m.r)+"</small>":"")+"</li>"}).join("")+"</ul>";
+      w.appendChild(d);
+    });
+  }
+  function groupsText(){
+    return state.groups.map(function(G,i){return "Equip "+(i+1)+": "+G.map(function(m){return m.n+(m.r?" ("+m.r+")":"")}).join(", ")}).join("\n");
+  }
+
+  // ordre d'actuació
+  function newOrder(){
+    var a=[],i,j,t;for(i=0;i<MAXT;i++)a.push(i);
+    for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}
+    state.order=a;
+  }
+  function renderCuts(){
+    var n=state.teams,L=state.len,list=$("#cuts");
+    list.innerHTML="";
+    var text=[],k=0;
+    state.order.forEach(function(team){
+      if(team>=n)return;
+      k++;
+      var col=COLORS[team%COLORS.length];
+      var li=document.createElement("li");
+      var g=state.groups[team];
+      var mem=g?'<span class="mem">'+g.map(function(m){return esc(m.n)}).join(", ")+'</span>':"";
+      li.innerHTML='<span class="tag" style="background:'+col+'">Equip '+(team+1)+'</span><span>Actua en lloc número</span><span class="range">'+k+'</span>'+mem;
+      list.appendChild(li);
+      text.push(k+". Equip "+(team+1)+(g?" ("+g.map(function(m){return m.n}).join(", ")+")":""));
+    });
+    var total=n*(L+20);
+    $("#total").textContent="Temps estimat de l'estrena: "+Math.floor(total/60)+" min "+pad(total%60)+" s ("+n+" equips x "+L+" s del curt + 20 s de canvi de torn). La fase té 10 minuts.";
+    state.cutText=text.join("\n");
+  }
+
+  // votació
+  function renderVotes(){
+    var n=state.teams,arr=state.votes[state.cat];
+    while(arr.length<MAXT)arr.push(0);
+    var max=0,i;for(i=0;i<n;i++)max=Math.max(max,arr[i]);
+    var wrap=$("#votes");wrap.innerHTML="";
+    for(i=0;i<n;i++){
+      var row=document.createElement("div");
+      row.className="vrow"+(max>0&&arr[i]===max?" lead":"");
+      row.style.setProperty("--c",COLORS[i%COLORS.length]);
+      row.innerHTML='<div class="name">Equip '+(i+1)+'</div><div class="meter"><i style="width:'+(max?arr[i]/Math.max(max,5)*100:0)+'%"></i></div>'+
+        '<div class="vctl"><button class="minus" type="button" aria-label="Treu un vot a l\'equip '+(i+1)+'" data-i="'+i+'" data-d="-1">−</button><output>'+arr[i]+'</output><button type="button" aria-label="Afegeix un vot a l\'equip '+(i+1)+'" data-i="'+i+'" data-d="1">+</button></div>';
+      wrap.appendChild(row);
+    }
+    wrap.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click",function(){
+        var k=+b.dataset.i,d=+b.dataset.d;
+        state.votes[state.cat][k]=Math.max(0,state.votes[state.cat][k]+d);
+        renderVotes();
+      });
+    });
+    [0,1,2].forEach(function(k){$("#t"+k).setAttribute("aria-selected",k===state.cat?"true":"false")});
+  }
+
+  function setMode(prof){
+    state.teacher=prof;
+    document.body.classList.toggle("projeccio",!prof);
+    $("#mProf").setAttribute("aria-pressed",prof?"true":"false");
+    $("#mProj").setAttribute("aria-pressed",prof?"false":"true");
+  }
+
+  function boot(saved){
+    if(saved&&typeof saved==="object"){
+      ["phase","teams","len","cat","teacher","order","roster","avoid","size","assign","groups"].forEach(function(k){if(saved[k]!==undefined)state[k]=saved[k]});
+      if(saved.votes)state.votes=saved.votes;
+    }
+    var ls=null;try{ls=JSON.parse(localStorage.getItem("foley-alumnat")||"null")}catch(e){}
+    if(ls&&!state.roster){state.roster=ls.roster||"";state.avoid=ls.avoid||"";if(ls.size)state.size=ls.size}
+    $("#roster").value=state.roster;$("#avoid").value=state.avoid;$("#size").value=state.size;$("#assign").checked=!!state.assign;
+    $("#nTeams").value=state.teams;$("#clipLen").value=state.len;
+    timer.left=dur();
+    $("#mProf").addEventListener("click",function(){setMode(true)});
+    $("#mProj").addEventListener("click",function(){setMode(false)});
+    $("#nTeams").addEventListener("input",function(){
+      var v=Math.min(MAXT,Math.max(2,parseInt(this.value,10)||2));state.teams=v;state.groups=[];renderGroups();renderCuts();renderVotes();
+    });
+    $("#clipLen").addEventListener("input",function(){
+      var v=Math.min(90,Math.max(15,parseInt(this.value,10)||32));state.len=v;renderCuts();
+    });
+    $("#shuffle").addEventListener("click",function(){newOrder();renderCuts()});
+    $("#mk").addEventListener("click",makeGroups);
+    $("#clr").addEventListener("click",function(){$("#roster").value="";$("#avoid").value="";state.roster="";state.avoid="";state.groups=[];saveRoster();renderGroups();renderCuts();$("#gmsg").textContent="Llista esborrada."});
+    $("#copyG").addEventListener("click",function(){
+      var m=$("#gmsg");if(!state.groups.length){m.textContent="Primer fes els grups.";return}
+      try{navigator.clipboard.writeText(groupsText()).then(function(){m.textContent="Grups copiats."},function(){m.textContent="No s'ha pogut copiar."})}catch(e){m.textContent="No s'ha pogut copiar."}
+    });
+    $("#copyCuts").addEventListener("click",function(){
+      var m=$("#copyMsg");
+      try{
+        navigator.clipboard.writeText(state.cutText).then(function(){m.textContent="Copiat."},function(){m.textContent="No s'ha pogut copiar."});
+      }catch(e){m.textContent="No s'ha pogut copiar."}
+    });
+    [0,1,2].forEach(function(k){$("#t"+k).addEventListener("click",function(){state.cat=k;renderVotes()})});
+    $("#resetVotes").addEventListener("click",function(){state.votes[state.cat]=[0,0,0,0,0,0,0,0,0,0];renderVotes()});
+    document.addEventListener("keydown",function(e){
+      var tag=(e.target&&e.target.tagName)||"";
+      if(tag==="INPUT")return;
+      if(e.key==="ArrowRight")go(state.phase+1);
+      if(e.key==="ArrowLeft")go(state.phase-1);
+    });
+    setMode(state.teacher);
+    renderTrack();renderPhase();renderGroups();renderCuts();renderVotes();
+  }
+
+  if(window.claude&&window.claude.hot&&window.claude.hot.snapshot){
+    window.claude.hot.snapshot(function(){return {phase:state.phase,teams:state.teams,len:state.len,cat:state.cat,teacher:state.teacher,votes:state.votes,order:state.order,roster:state.roster,avoid:state.avoid,size:state.size,assign:state.assign,groups:state.groups}});
+  }
+  if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(boot)}
+  else{boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{})}
+})();
+</script>
+</body>
+</html>
