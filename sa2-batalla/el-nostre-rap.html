@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El nostre rap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for 13-year-olds in class: loud like a street poster, but every control clear
+   IDEA a paste-up gig poster on a wall plus a boombox: the beat plays and the lyrics light up bar by bar
+   PICTURE the live lyric sheet / boombox, highlighting the line to rap on each bar
+   COLOUR poster yellow ground, ink black, magenta accent, cobalt support; night: ink ground, yellow type
+   TYPE Bungee (street signage) + Archivo
+   LAYOUT sticky beat bar on top; one wide slide at a time, sideways snap; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#141414);--ink:light-dark(#141414,#fff4cc);--card:light-dark(#fff8dc,#232323);--mg:#e2287a;--co:light-dark(#2f5bea,#7d9bff);--mute:light-dark(#4a4430,#c9c0a0);--line:light-dark(#141414,#fff4cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px max(3vw,16px);background:var(--ink);color:var(--bg)}
+.bar b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:18px}
+.play{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--mg);color:#fff;font-weight:800}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--bg)}.dots i.on{background:var(--bg)}
+.bpm{display:flex;align-items:center;gap:8px;font-weight:600}.bpm input{width:110px;accent-color:var(--mg)}
+.where{margin-left:auto;font-weight:600}
+.sty{display:flex;align-items:center;gap:8px;font-weight:600}.sty select{font:inherit;font-weight:800;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:var(--bg);color:var(--ink)}
+@media(max-width:600px){.bpm,.bar b{display:none}.sty{font-size:0}.sty select{font-size:15px}}
+.navb{min-width:44px;min-height:44px;border:2px solid var(--bg);border-radius:12px;background:transparent;color:var(--bg);font-weight:800}
+</style>
+<div class="bar">
+<b>El nostre rap</b>
+<button class="play" id="play" aria-pressed="false">▶ Base</button>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<label class="sty">Ritme <select id="sty"><option value="boom">Boom bap</option><option value="trap">Trap</option><option value="old">Old school</option><option value="lofi">Lo-fi</option><option value="jazz">Jazz hop</option><option value="chill">Chill</option><option value="mel">Melancòlic</option></select></label>
+<label class="bpm">Tempo <input type="range" id="bpm" min="70" max="110" value="90"> <span id="bpmv">90</span></label>
+<span class="where" id="where">1 / 10</span>
+<button class="navb" id="prev" aria-label="Anterior">←</button><button class="navb" id="next" aria-label="Següent">→</button><button class="navb" id="fs" aria-label="Pantalla completa" title="Pantalla completa (F)">⛶</button>
+</div>
+
+<style>
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.eb{font-weight:800;color:var(--mg)}
+h2{font-size:clamp(30px,4.4vw,50px)}
+.lead{font-size:19px;max-width:62ch;margin:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cd{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.cd h3{font-size:22px}
+.cd p{margin:0}
+.chip{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:800;font-size:14px;background:var(--mg);color:#fff}
+.chip.co{background:var(--co);color:#fff}
+@media(max-width:760px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="deck" id="deck">
+
+<section class="sl" id="s-cover"><style>
+.cov{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.cov h1{font-size:clamp(48px,8vw,104px)}
+.box{width:100%;max-width:520px;justify-self:center}
+.cone{transform-origin:center;transform-box:fill-box}
+.pl .cone{animation:thump var(--beat,.667s) infinite}
+@keyframes thump{0%{transform:scale(1.08)}30%{transform:scale(1)}}
+@media(max-width:760px){.cov{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in cov">
+<div style="display:flex;flex-direction:column;gap:18px">
+<span class="eb">Lliura la teva batalla · Ronda 4</span>
+<h1>El nostre rap</h1>
+<p class="lead">Dues sessions, un rap per parella. La tornada ja està feta i la teniu a la fitxa: vosaltres escriviu dues estrofes, les assageu sobre la base i les graveu.</p>
+<p style="margin:0;font-weight:600">Premeu <b>▶ Base</b> a dalt i feu-la sonar mentre treballeu. Al desplegable <b>Ritme</b> en teniu 7 per triar. Fletxes ← → per passar de pàgina.</p>
+</div>
+<svg class="box" id="boom" viewBox="0 0 520 330" role="img" aria-label="Un radiocasset que batega amb la base">
+<rect x="70" y="10" width="380" height="40" rx="20" fill="none" stroke="var(--ink)" stroke-width="12"/>
+<rect x="10" y="44" width="500" height="276" rx="34" fill="var(--ink)"/>
+<rect x="22" y="56" width="476" height="18" rx="9" fill="var(--mg)"/>
+<g class="cone"><circle cx="120" cy="205" r="80" fill="var(--bg)"/><circle cx="120" cy="205" r="52" fill="var(--ink)"/><circle cx="120" cy="205" r="20" fill="var(--mg)"/></g>
+<g class="cone"><circle cx="400" cy="205" r="80" fill="var(--bg)"/><circle cx="400" cy="205" r="52" fill="var(--ink)"/><circle cx="400" cy="205" r="20" fill="var(--mg)"/></g>
+<rect x="212" y="120" width="96" height="62" rx="10" fill="var(--bg)"/>
+<circle cx="238" cy="151" r="14" fill="var(--ink)"/><circle cx="282" cy="151" r="14" fill="var(--ink)"/>
+<rect x="212" y="200" width="96" height="16" rx="8" fill="var(--co)"/><rect x="212" y="226" width="60" height="16" rx="8" fill="var(--co)"/>
+</svg>
+</div>
+</section>
+
+<section class="sl" id="s-pla"><div class="in">
+<span class="eb">El pla</span><h2>Dues sessions, un rap</h2>
+<p class="lead">Per parelles, amb el company o companya de taula, i amb la fitxa en paper per escriure la lletra. Els dos escriviu versos i els dos rapegeu. Premeu un temps per posar el compte enrere.</p>
+<div class="g2">
+<div class="cd"><span class="chip">Sessió 1 · La lletra</span><div id="t1"></div></div>
+<div class="cd"><span class="chip co">Sessió 2 · La música</span><div id="t2"></div></div>
+</div>
+<style>.st{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:4px 0;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:transparent;text-align:left}.st b{font-family:Bungee,Impact,sans-serif;font-weight:400;min-width:5.2em;white-space:nowrap}.st.run{background:var(--ink);color:var(--bg)}</style>
+</div></section>
+
+<section class="sl" id="s-tema"><div class="in">
+<span class="eb">Pas 0</span><h2>Trieu el tema</h2>
+<p class="lead">Tota la classe treballa amb aquests dos temes. El que trieu canvia la tornada de les pàgines següents.</p>
+<style>.tm{display:flex;flex-direction:column;gap:10px;text-align:left;padding:24px;border:4px solid var(--line);border-radius:22px;background:var(--card);min-height:200px}.tm h3{font-size:26px}.tm[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tm[aria-pressed=true] .chip{background:var(--bg);color:var(--ink)}</style>
+<div class="g2">
+<button class="tm" data-t="1" aria-pressed="false"><span class="chip">Tema 1</span><h3>Respecte i contra el racisme</h3><span>Com «Rap contra el racismo»: denuncieu el racisme, les burles per com és o d’on ve algú i deixar companys de banda. Ja teniu la tornada feta: feu-la servir!</span></button>
+<button class="tm" data-t="2" aria-pressed="false"><span class="chip co">Tema 2</span><h3>Del joglar al raper</h3><span>Rapegeu el que heu après: monjos i cant gregorià, neumes i pentagrama, joglars, danses, Cantigas i Llibre Vermell.</span></button>
+</div>
+</div></section>
+
+<section class="sl" id="s-forma"><div class="in">
+<span class="eb">Com és el rap</span><h2>A B A C A: la forma rondó</h2>
+<p class="lead">Cada vers dura un compàs (4 pulsacions). Amb la base sonant, mireu com avança el rap.</p>
+<style>.fm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.fb{border:3px solid var(--line);border-radius:16px;padding:16px 10px;text-align:center;background:var(--card)}.fb big{display:block;font-family:Bungee,Impact,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1}.fb.on{background:var(--mg);color:#fff;border-color:var(--mg)}.fb small{font-weight:800;font-size:14px}@media(max-width:600px){.fm{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.fb{padding:10px 2px}.fb small{font-size:12px}}</style>
+<div class="fm" id="fm"></div>
+<div class="g3">
+<div class="cd"><h3>Tornada</h3><p>Ja està escrita a la fitxa. La rapegeu els dos, 3 vegades.</p></div>
+<div class="cd"><h3>Estrofes</h3><p>Les escriviu vosaltres a la fitxa: <b>2 estrofes de 4 versos</b>.</p></div>
+<div class="cd"><h3>Rima</h3><p>Els versos rimen de dos en dos: <b>A A B B</b>.</p></div>
+</div>
+</div></section>
+
+<section class="sl" id="s-torn"><div class="in">
+<span class="eb">La tornada</span><h2 id="tornT">Tornada</h2>
+<p class="lead">Ja la teniu a la fitxa. Amb la base, cada línia s’encén al seu compàs: digueu-la a temps.</p>
+<style>.lyr{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;gap:6px}.ln{font-size:clamp(19px,2.4vw,28px);font-weight:600;padding:4px 12px;border-radius:10px;transition:background .15s}.ln.on{background:var(--mg);color:#fff}.ln em{font-style:normal;font-weight:800;color:var(--mg)}.ln.on em{color:#fff}.ln.tag{font-size:14px;font-weight:800;color:var(--mute);padding-bottom:0}</style>
+<div class="lyr" id="tornL"></div>
+</div></section>
+
+<section class="sl" id="s-ex"><div class="in">
+<span class="eb">Exemple · tema inventat: el pati</span><h2>Així sona una estrofa A A B B</h2>
+<div class="lyr" id="exL"></div>
+<p class="lead"><b>Podeu fer-la servir:</b> si us agrada, poseu aquesta estrofa al vostre rap o agafeu-la de model i canvieu-ne les paraules per escriure la vostra.</p>
+</div></section>
+
+<section class="sl" id="s-ass"><div class="in">
+<span class="eb">Pas 2 · Assaig</span><h2>El vostre rap sencer</h2>
+<p class="lead">Premeu <b>Assaja</b>: sonen 4 pulsacions de compte enrere i després cada vers s’encén al seu compàs. Tornada, estrofa 1, tornada, estrofa 2, tornada. Les estrofes, llegiu-les de la vostra fitxa.</p>
+<style>.tools{display:flex;flex-wrap:wrap;gap:10px}.tools button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800}</style>
+<div class="tools"><button id="go">▶ Assaja des del principi</button><span id="cnt" style="font-family:Bungee,Impact,sans-serif;font-size:40px;line-height:44px;color:var(--mg)"></span></div>
+<div class="lyr" id="allL"></div>
+</div></section>
+
+<section class="sl" id="s-grav"><div class="in">
+<span class="eb">Pas 3 i 4 · Base i Soundtrap des de la sessió 1 · gravació a la sessió 2</span><h2>Base, gravació i lliurament</h2>
+<p class="lead">Totes les bases són a aquesta pàgina: trieu el ritme al desplegable de dalt. La base no es pot descarregar, així que es grava sonant pels altaveus mentre rapegeu.</p>
+<style>.ck{display:flex;gap:12px;align-items:flex-start;padding:6px 0}.ck input{width:24px;height:24px;flex:none;accent-color:var(--mg);margin-top:2px}</style>
+<div class="g2">
+<div class="cd"><span class="chip">1 · Trieu la base</span><div id="ca"></div></div>
+<div class="cd"><span class="chip co">2 · Prepareu la gravació</span><div id="cb"></div></div>
+</div>
+<div class="cd"><h3>Graveu i lliureu</h3><div id="cc"></div></div>
+</div></section>
+
+<section class="sl" id="s-av"><div class="in">
+<span class="eb">Abans de lliurar</span><h2>El vostre rap, sobre 10</h2>
+<style>.sc{font-family:Bungee,Impact,sans-serif;font-size:clamp(56px,9vw,96px);line-height:1;color:var(--mg)}</style>
+<div class="g2" style="align-items:start">
+<div class="cd" id="rub"></div>
+<div class="cd" style="align-items:flex-start"><h3>Autoavaluació</h3><div class="sc" id="score">0</div><p>Marqueu el que ja teniu. Lletra 4 punts, ritme 3, gravació 3.</p><p style="color:var(--mute);font-size:14px">Les marques es guarden només en aquest navegador.</p></div>
+</div>
+</div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('rap-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('rap-'+k,JSON.stringify(v))}catch(e){}}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T={
+1:{name:'Tema 1 · Respecte i contra el racisme',torn:['Lliura la teva batalla, però amb paraules, no amb <em>mans</em>,','aquí ningú és menys, aquí tots som <em>iguals</em>.','Si algú es riu de tu, la classe et fa <em>costat</em>:','el respecte és el ritme que portem <em>marcat</em>.'],rimes:['igualtat','amistat','costat','veritat','llibertat','valor','por','cor','millor','color','diferència','paciència','consciència','parlar','escoltar','ajudar']},
+2:{name:'Tema 2 · Del joglar al raper',torn:['Fa mil anys cantaven monjos i <em>joglars</em>,','avui agafo el micro i em toca <em>rapejar</em>.','Del pergamí a la base, de la plaça a l’<em>escenari</em>,','la música de l’edat mitjana la porto al meu <em>diari</em>.'],rimes:['melodia','monodia','polifonia','harmonia','joglar','cantar','ballar','rapejar','partitura','figura','altura','aventura','Montserrat','edat','castell','pergamí']}};
+const EX=['Sona el timbre i tothom surt <em>volant</em>,','amb l’entrepà a la mà i el cor <em>bategant</em>.','El sol escalfa el banc, la pilota fa un <em>bot</em>:','trenta minuts de pati, i ho volem <em>tot</em>!'];
+let tema=store.get('tema',1),vers=['','','','','','','',''];
+
+/* navigation */
+const deck=$('#deck'),sls=$$('.sl');let cur=0;
+const go=i=>{cur=Math.max(0,Math.min(sls.length-1,i));sls[cur].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});$('#where').textContent=(cur+1)+' / '+sls.length};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){cur=sls.indexOf(e.target);$('#where').textContent=(cur+1)+' / '+sls.length}}),{root:deck,threshold:[.6]});
+sls.forEach(s=>io.observe(s));
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsToggle=()=>{const d=document.documentElement;try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen);const p=r&&r.call(d);if(!r)throw 0;if(p&&p.catch)p.catch(()=>fsHelp())}}catch(e){fsHelp()}};
+const fsHelp=()=>{const b=$('#fs');b.title='Premeu F11 per posar la pantalla completa';b.textContent='F11';setTimeout(()=>{b.textContent='⛶'},3500)};
+const fsIcon=()=>{$('#fs').textContent=fsEl()?'✕':'⛶';$('#fs').setAttribute('aria-label',fsEl()?'Surt de la pantalla completa':'Pantalla completa')};
+document.addEventListener('fullscreenchange',fsIcon);document.addEventListener('webkitfullscreenchange',fsIcon);
+$('#fs').onclick=fsToggle;
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='f'||e.key==='F')fsToggle();if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+/* timers */
+const S1=[[5,'Trieu el tema amb el company de taula i agafeu la fitxa'],[20,'Escriviu les 2 estrofes a la fitxa'],[15,'Assageu sobre la base llegint la fitxa'],[10,'Trieu la base i prepareu Soundtrap']];
+const S2=[[10,'Comproveu la base i Soundtrap (si no ho vau fer a la sessió 1)'],[25,'Graveu el rap'],[10,'Exporteu l’MP3 i lliureu-lo'],[10,'Escoltem alguns raps']];
+let tmr=null;
+const mk=(id,arr)=>{$(id).innerHTML=arr.map(([m,t])=>`<button class="st" data-m="${m}"><b>${m} min</b><span>${t}</span></button>`).join('')};
+mk('#t1',S1);mk('#t2',S2);
+$$('.st').forEach(b=>b.onclick=()=>{const was=b.classList.contains('run');clearInterval(tmr);$$('.st').forEach(x=>{x.classList.remove('run');x.querySelector('b').textContent=x.dataset.m+' min'});if(was)return;b.classList.add('run');let s=b.dataset.m*60;const f=()=>{b.querySelector('b').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s--<=0){clearInterval(tmr);b.querySelector('b').textContent='Temps!'}};f();tmr=setInterval(f,1000)});
+
+/* theme */
+const plain=h=>h.replace(/<[^>]+>/g,'');
+const renderTema=()=>{$$('.tm').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tema));$('#tornT').textContent='Tornada · '+T[tema].name.split('· ')[1];
+$('#tornL').innerHTML=T[tema].torn.map((l,i)=>`<div class="ln" data-k="t${i}">${l}</div>`).join('');
+renderAll()};
+$$('.tm').forEach(b=>b.onclick=()=>{tema=+b.dataset.t;store.set('tema',tema);renderTema()});
+$('#exL').innerHTML=EX.map((l,i)=>`<div class="ln" data-k="t${i}">${l} <em>(${i<2?'A':'B'})</em></div>`).join('');
+
+/* full song: 20 bars */
+let song=[];
+const renderAll=()=>{const t=T[tema].torn,ph=n=>`<span style="color:var(--mute)">vers ${n} · llegiu-lo de la fitxa</span>`;
+const e=k=>vers.slice(k,k+4).map((v,i)=>v.trim()?esc(v):ph(i+1));
+song=[['Tornada',t],['Estrofa 1',e(0)],['Tornada',t],['Estrofa 2',e(4)],['Tornada',t]];
+$('#allL').innerHTML=song.map((s,si)=>`<div class="ln tag">${s[0]}</div>`+s[1].map((l,i)=>`<div class="ln" data-b="${si*4+i}">${l}</div>`).join('')).join('')};
+const fmB=['A','B','A','C','A'],fmN=['Tornada','Estrofa 1','Tornada','Estrofa 2','Tornada'];
+$('#fm').innerHTML=fmB.map((b,i)=>`<div class="fb" data-s="${i}"><big>${b}</big><small>${fmN[i]}</small></div>`).join('');
+
+/* checklists */
+const CK={ca:['Proveu els 7 ritmes del desplegable de dalt i trieu-ne un.','Ajusteu el tempo: més lent si els versos són llargs.','Assageu amb «Assaja» fins que us surti bé.'],cb:['Obriu soundtrap.com amb el compte del centre en una altra pestanya i creeu un projecte.','Afegiu una pista de veu (micròfon). Sense auriculars: el micròfon ha de captar la base.','Pugeu el volum dels altaveus i acosteu-vos al micròfon.'],cc:['A Soundtrap, premeu el botó vermell de gravar i, de seguida, ▶ Assaja en aquesta pàgina.','Rapegeu seguint la lletra il·luminada: es grava la veu i la base alhora.','Si surt malament, esborreu la presa i torneu-ho a provar.','Exporteu en MP3, pugeu-lo al Classroom i premeu Lliura.'],
+rub:[['Lletra',4,['Parla del tema triat','2 estrofes de 4 versos','Rima A A B B','Hi ha una anàfora']],['Ritme',3,['Cada vers cap en un compàs','Seguim el pols','Entrem a temps després de la tornada']],['Gravació',3,['Base i veu clara','Forma A B A C A completa','Els dos hi participeu']]]};
+let ticks=store.get('ticks',{});
+const ckH=(k,t)=>`<label class="ck"><input type="checkbox" data-k="${k}" ${ticks[k]?'checked':''}><span>${t}</span></label>`;
+['ca','cb','cc'].forEach(id=>$('#'+id).innerHTML=CK[id].map((t,i)=>ckH(id+i,t)).join(''));
+$('#rub').innerHTML=CK.rub.map(([n,p,its],j)=>`<h3>${n} · ${p} punts</h3>`+its.map((t,i)=>ckH('r'+j+'-'+i,t)).join('')).join('');
+const score=()=>{let s=0;CK.rub.forEach(([n,p,its],j)=>{const d=its.filter((t,i)=>ticks['r'+j+'-'+i]).length;s+=p*d/its.length});$('#score').textContent=(Math.round(s*10)/10).toString().replace('.',',')};
+document.addEventListener('change',e=>{if(e.target.matches('.ck input')){ticks[e.target.dataset.k]=e.target.checked;store.set('ticks',ticks);score()}});
+score();renderTema();
+
+/* beat */
+let ac=null,on=false,next=0,step=0,timer=null,bpm=90,songOn=false,songStep=0,q=[];
+const noise=()=>{const b=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+let nb=null;
+const kick=t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.25);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.42)};
+const hit=(t,f,dur,vol)=>{const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;h.type='highpass';h.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(h).connect(g).connect(ac.destination);s.start(t);s.stop(t+dur+.02)};
+const click=(t,hi)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?1600:1100;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)};
+const ALL=[...Array(16).keys()],EV=[0,2,4,6,8,10,12,14];
+const STY={boom:{bpm:90,k:[0,7,10],s:[4,12],h:EV,hv:.25},
+trap:{bpm:75,k:[0,6,11],s:[8],h:ALL,hv:.16,roll:[14,15],b:{0:41.2,6:41.2,11:49},bl:.9},
+old:{bpm:95,k:[0,8,10],s:[4,12],cl:true,h:[2,6,10,14],hv:.3,b:{0:55,3:55,8:65.4,10:73.4,14:49},bl:.25},
+lofi:{bpm:82,k:[0,9],s:[4,12],h:EV,hv:.14,sw:.33,b:{0:0},bl:.6,c:[[220,261.6,329.6,392],[146.8,174.6,220,261.6],[196,246.9,293.7,349.2],[130.8,164.8,196,246.9]]},
+jazz:{bpm:88,k:[0,7,10],s:[4,12],h:EV,hv:.12,sw:.3,b:{0:0,10:0},bl:.45,r:[73.4,49,65.4,55],cs:[0,10],cd:6,c:[[174.6,220,261.6,329.6],[174.6,246.9,329.6,392],[164.8,246.9,293.7,392],[196,277.2,329.6,349.2]]},
+chill:{bpm:80,k:[0,10],s:[4,12],h:EV,hv:.1,sw:.25,b:{0:0},bl:.8,r:[73.4,61.7,82.4,55],c:[[146.8,185,220,277.2],[123.5,146.8,185,220],[164.8,196,246.9,293.7],[138.6,164.8,196,220]]},
+mel:{bpm:76,k:[0,9],s:[4,12],h:[0,4,8,12,14],hv:.12,sw:.2,b:{0:0,8:0},bl:.6,r:[55,43.7,65.4,49],cs:[0,8],cd:7,c:[[220,261.6,329.6],[174.6,220,261.6],[196,261.6,329.6],[196,246.9,293.7]]}};
+let sty='boom';
+const bass=(t,f,d)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=d>.5?'sine':'triangle';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.04);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)};
+const chord=(t,fs,d)=>fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)});
+const sched=()=>{const sp=60/bpm/4;while(next<ac.currentTime+.12){const s=step%16,bar=Math.floor(step/16);
+const countIn=songOn&&bar===0;
+if(countIn){if(s%4===0)click(next,s===0)}else{const P=STY[sty],t=next+(P.sw&&s%2?sp*P.sw:0);
+if(P.k.includes(s))kick(t);if(P.s.includes(s)){hit(t,1200,.18,.7);if(P.cl)hit(t+.012,2000,.12,.45)}
+if(P.h.includes(s))hit(t,7000,.05,P.hv);if(P.roll&&P.roll.includes(s))hit(t+sp/2,7000,.04,P.hv);
+if(P.b&&s in P.b){const f=P.r?P.r[bar%P.r.length]:P.c?P.c[bar%P.c.length][0]/2:P.b[s];bass(t,f,P.bl)}
+if(P.c&&(P.cs||[0]).includes(s))chord(t,P.c[bar%P.c.length],sp*(P.cd||15))}
+if(s%4===0)q.push([next,s/4,bar]);next+=sp;step++;if(songOn&&step>=16*21){songOn=false}}};
+const paint=()=>{if(!on)return;while(q.length&&q[0][0]<=ac.currentTime){const [t,b,bar]=q.shift();$$('.dots i').forEach((d,i)=>d.classList.toggle('on',i===b));
+if(songStep){const sb=bar-1;$('#cnt').textContent=bar===0?String(b+1):'';$$('#allL .ln[data-b]').forEach(l=>l.classList.toggle('on',+l.dataset.b===sb));
+$$('.fb').forEach(f=>f.classList.toggle('on',sb>=0&&Math.floor(sb/4)===+f.dataset.s));if(b===0&&sb>=0){const cl=$('#allL .ln.on');cl&&cl.scrollIntoView({block:'nearest'})}if(bar>20){songStep=0;$$('#allL .ln,.fb').forEach(l=>l.classList.remove('on'))}}
+else{const ln=bar%4;$$('#tornL .ln,#exL .ln').forEach(l=>l.classList.toggle('on',l.dataset.k==='t'+ln));$$('.fb').forEach(f=>f.classList.toggle('on',Math.floor(bar/4)%5===+f.dataset.s))}}
+requestAnimationFrame(paint)};
+const start=(asSong)=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();nb=noise()}catch(e){return}}ac.resume&&ac.resume();
+clearInterval(timer);q=[];step=0;next=ac.currentTime+.08;songOn=asSong;songStep=asSong?1:0;on=true;timer=setInterval(sched,25);requestAnimationFrame(paint);
+$('#play').textContent='■ Atura';$('#play').setAttribute('aria-pressed','true');$('#boom').classList.add('pl')};
+const stop=()=>{on=false;clearInterval(timer);songStep=0;$('#cnt').textContent='';$$('.ln,.fb,.dots i').forEach(l=>l.classList.remove('on'));$('#play').textContent='▶ Base';$('#play').setAttribute('aria-pressed','false');$('#boom').classList.remove('pl')};
+$('#play').onclick=()=>on?stop():start(false);
+$('#go').onclick=()=>start(true);
+const setB=v=>{bpm=+v;$('#bpm').value=bpm;$('#bpmv').textContent=bpm;document.documentElement.style.setProperty('--beat',(60/bpm)+'s')};
+$('#bpm').oninput=e=>setB(e.target.value);
+$('#sty').onchange=e=>{sty=e.target.value;setB(STY[sty].bpm);store.set('sty',sty)};
+{const s0=store.get('sty','boom');if(STY[s0]){sty=s0;$('#sty').value=s0;setB(STY[s0].bpm)}}
+}
+</script>
+</body>
+</html>
