@@ -212,6 +212,33 @@ body.tv{font-size:clamp(15px,1.25vw,22px)}
 .rs i{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block}
 .rs.duel i{background:var(--accent)}.rs.solo i{background:#d9a21b}
 .rs small{color:var(--muted)}
+
+.eh{font-family:"Fredoka","Poppins",sans-serif;font-size:1.8rem;margin:0 0 6px;text-align:center}.eh2{font-family:"Fredoka","Poppins",sans-serif;font-size:1.3rem}
+.einstr{font-size:1.2rem;font-weight:600;text-align:center;margin:8px 0 14px}
+.ehub{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ebig{position:relative;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:16px 8px;font-family:"Fredoka","Poppins",sans-serif;font-size:1.25rem;font-weight:600;cursor:pointer;min-height:104px}
+.ebig .em{display:block;font-size:2.4rem;margin-bottom:2px}.ebig:hover{border-color:var(--accent)}
+.ebig.done{background:var(--okbg);border-color:var(--ok)}.ebig.done::after{content:'✅';position:absolute;top:6px;right:10px;font-size:1.2rem}
+.eb{border:0;background:var(--accent);color:#fff;border-radius:14px;padding:12px 20px;font:inherit;font-size:1.1rem;font-weight:650;cursor:pointer}
+.eb.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}.eb.big{font-size:1.35rem;padding:16px 26px}.eb.sm{padding:6px 12px;font-size:1.3rem}
+.erow{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}.ecount{font-weight:700;color:var(--muted)}
+.ebar{height:10px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}.ebar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.ewords{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.ew{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 16px;font:inherit;font-size:1.1rem;font-weight:650;cursor:pointer}.ew.fd{background:var(--okbg);border-color:var(--ok);text-decoration:line-through}
+.egrid{display:grid;gap:5px;margin:0 auto}
+.ecell{aspect-ratio:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-family:"Fredoka","Poppins",sans-serif;font-size:1.5rem;font-weight:600;cursor:pointer;padding:0}
+.ecell.sel{background:var(--accent-soft);border-color:var(--accent);transform:scale(1.08)}.ecell.hint{border-color:var(--ok);box-shadow:0 0 0 4px #2b7a4b55}
+.emsg{text-align:center;font-size:1.2rem;font-weight:650;min-height:1.8em;margin:12px 0 4px}.emsg.ok{color:var(--ok)}.emsg.bad{color:var(--bad)}
+.eq .big{font-size:5.5rem;text-align:center;line-height:1.1;margin:8px 0}.eq .word{font-family:"Fredoka","Poppins",sans-serif;font-size:2.6rem;font-weight:600;text-align:center;letter-spacing:.06em;margin:6px 0 12px}
+.eopts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.eo{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;min-height:88px;font-family:"Fredoka","Poppins",sans-serif;font-size:1.35rem;font-weight:600;cursor:pointer;padding:8px 4px}
+.eo.emj{font-size:3.4rem}.eo.svgo svg{width:100%;max-width:110px;height:auto}.eo:hover:not(:disabled){border-color:var(--accent)}
+.eo.okk{background:var(--okbg);border-color:var(--ok)}.eo.bad{background:var(--badbg);border-color:var(--bad);opacity:.55;animation:eshake .3s}
+@keyframes eshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.emem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:0 auto}
+.emc{aspect-ratio:1;border:2px solid var(--line);background:var(--accent-soft);color:var(--ink);border-radius:14px;font-family:"Fredoka","Poppins",sans-serif;font-size:1.05rem;font-weight:600;cursor:pointer;padding:2px;word-break:break-all}
+.emc.on{background:var(--card)}.emc.emo{font-size:2.6rem}.emc.dn{background:var(--okbg);border-color:var(--ok)}
+@media (max-width:520px){.eopts{gap:8px}.eo.emj{font-size:2.6rem}.eq .big{font-size:4.2rem}}
 </style>
 </head>
 <body>
@@ -236,6 +263,7 @@ body.tv{font-size:clamp(15px,1.25vw,22px)}
   <p class="hint"><button class="link" data-act="unlockall">Mode professorat: desbloqueja tots els nivells</button> · <button class="link" data-act="reset" id="resetb">Reinicia el progrés</button></p>
   </div>
   <div id="teacher" hidden></div>
+  <div id="easy" hidden></div>
 </div>
 <script>
 const TOTAL=10;
@@ -557,13 +585,14 @@ function startPlayer(name,avatar){
  try{localStorage.setItem(PLK,JSON.stringify(players))}catch(e){}
  save();started=true;ME=null;$('#welcome').hidden=true;$('#game').hidden=false;setPresence('solo');newRound();
 }
-function showWelcome(){ME=null;teacherMode=false;$('#teacher').hidden=true;document.body.classList.remove('tv');started=false;R=null;curKey=null;sel={name:'',avatar:''};$('#game').hidden=true;$('#welcome').hidden=false;renderWelcome()}
+function showWelcome(){ME=null;$('#easy').hidden=true;teacherMode=false;$('#teacher').hidden=true;document.body.classList.remove('tv');started=false;R=null;curKey=null;sel={name:'',avatar:''};$('#game').hidden=true;$('#welcome').hidden=false;renderWelcome()}
 function updateStart(){const b=$('#startb');if(b)b.disabled=!(sel.name.trim()&&sel.avatar)}
 function renderWelcome(){
  $('#welcome').innerHTML=`<div class="wel"><div class="p1">JUGADOR 1</div><h2>Crea el teu jugador</h2>
   <label class="lab" for="pname">Com et dius?</label><input id="pname" maxlength="20" autocomplete="off" placeholder="El teu nom" value="${esc(sel.name)}">
   <div class="lab">Tria el teu avatar</div><div class="avgrid">${AVATARS.map(a=>`<button class="av2${a===sel.avatar?' sel':''}" data-av="${a}" aria-pressed="${a===sel.avatar}" aria-label="Avatar ${a}">${a}</button>`).join('')}</div>
   <div class="row" style="margin-top:18px"><button class="btn big2" data-act="start" id="startb" disabled>▶ COMENÇA</button></div>
+  <div class="row" style="margin-top:14px"><button class="eb ghost" data-e="open">🧩 Activitats senzilles</button></div>
   ${players.length?`<div class="lab" style="margin-top:20px;text-align:center">O continua com a…</div><div class="chips">${players.map((p,i)=>`<button class="pl" data-pl="${i}">${p.a} ${esc(p.n)}</button>`).join('')}</div>`:''}</div>`;
  updateStart();
 }
@@ -690,6 +719,140 @@ function renderTeacher(){
    <div class="panel"><h2>Sessió</h2><p class="muted" style="margin:0 0 8px">El rànquing compta els encerts de la sessió actual. Comença'n una de nova quan vulguis posar-ho tot a zero.</p><button class="btn ghost" data-act="tnew">${tArm?'Segur? Torna a clicar':'Nova sessió (reinicia el rànquing)'}</button></div>
   </div></div>`;
 }
+/* ---------- activitats senzilles ---------- */
+const INS=[{n:'PIANO',e:'🎹'},{n:'GUITARRA',e:'🎸'},{n:'TAMBOR',e:'🥁'},{n:'VIOLÍ',e:'🎻'},{n:'TROMPETA',e:'🎺'},{n:'SAXÒFON',e:'🎷'},{n:'ACORDIÓ',e:'🪗'}];
+const insOf=n=>INS.find(x=>x.n===n);
+const noAcc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+const SOPES=[
+ {t:'Sopa 1',size:6,seed:11,words:['PIANO','TAMBOR','VIOLÍ']},
+ {t:'Sopa 2',size:7,seed:23,words:['SAXÒFON','ACORDIÓ','VIOLÍ','PIANO']},
+ {t:'Sopa 3',size:8,seed:37,words:['GUITARRA','TROMPETA','TAMBOR','SAXÒFON']}
+];
+const EACT=[
+ {id:'s0',e:'🔎',t:'Sopa 1'},{id:'s1',e:'🔎',t:'Sopa 2'},{id:'s2',e:'🔎',t:'Sopa 3'},
+ {id:'q1',e:'❓',t:'Quin instrument és?'},{id:'q2',e:'🖼️',t:'Busca la imatge'},
+ {id:'q3',e:'✏️',t:'Completa la lletra'},{id:'mem',e:'🃏',t:'Parelles'},{id:'fig',e:'🎵',t:'Busca la figura igual'}
+];
+let E={v:'hub',act:null,g:null,sel:null,found:[],msg:'',r:0,rounds:[],locked:false,mem:null};
+let EDONE={};try{EDONE=JSON.parse(localStorage.getItem('nq-easy')||'{}')}catch(e){}
+const eSave=()=>{try{localStorage.setItem('nq-easy',JSON.stringify(EDONE))}catch(e){}};
+function say(t){try{const u=new SpeechSynthesisUtterance(t.toLowerCase());u.lang='ca-ES';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function eblip(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ok){tone(660,0,.12,'sine',.15);tone(880,.12,.2,'sine',.15)}else tone(220,0,.18,'triangle',.12)}catch(e){}}
+const eshuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function showEasy(){
+ teacherMode=false;started=false;R=null;$('#welcome').hidden=true;$('#game').hidden=true;$('#teacher').hidden=true;$('#easy').hidden=false;document.body.classList.remove('tv');
+ E.v='hub';renderEasy();
+}
+function mkGrid(words,size,seed){
+ const rng=mulberry(seed),ws=words.map(w=>noAcc(w)).sort((a,b)=>b.length-a.length);
+ for(let att=0;att<300;att++){
+  const g=Array(size*size).fill(''),pl=[];let okAll=true;
+  for(const w of ws){
+   let placed=false;
+   for(let k=0;k<200&&!placed;k++){
+    const d=rng()<.5?0:1,r=Math.floor(rng()*(size-(d?w.length-1:0))),c=Math.floor(rng()*(size-(d?0:w.length-1)));
+    let fit=true;for(let i=0;i<w.length;i++){const idx=(r+(d?i:0))*size+c+(d?0:i);if(g[idx]&&g[idx]!==w[i]){fit=false;break}}
+    if(fit){const cells=[];for(let i=0;i<w.length;i++){const idx=(r+(d?i:0))*size+c+(d?0:i);g[idx]=w[i];cells.push(idx)}pl.push({w,cells});placed=true}
+   }
+   if(!placed){okAll=false;break}
+  }
+  if(okAll){const F='AEIOUALRSTNMCDPEAOI';for(let i=0;i<g.length;i++)if(!g[i])g[i]=F[Math.floor(rng()*F.length)];return {g,pl}}
+ }
+}
+function startSopa(i){
+ const s=SOPES[i],gr=mkGrid(s.words,s.size,s.seed);
+ E={v:'sopa',act:'s'+i,s,g:gr.g,pl:gr.pl,sel:null,found:[],msg:'',hint:-1,r:0,rounds:[],locked:false,mem:null};renderEasy();
+}
+function eClickCell(i){
+ if(E.v!=='sopa'||E.fin)return;
+ if(E.sel===null){E.sel=i;E.msg='';E.hint=-1;renderEasy();return}
+ if(E.sel===i){E.sel=null;renderEasy();return}
+ const n=E.s.size,a=E.sel,b=i,ra=Math.floor(a/n),ca=a%n,rb=Math.floor(b/n),cb=b%n;
+ let cells=[];
+ if(ra===rb){const lo=Math.min(ca,cb),hi=Math.max(ca,cb);for(let c=lo;c<=hi;c++)cells.push(ra*n+c)}
+ else if(ca===cb){const lo=Math.min(ra,rb),hi=Math.max(ra,rb);for(let r=lo;r<=hi;r++)cells.push(r*n+ca)}
+ const str=cells.map(x=>E.g[x]).join(''),rev=[...str].reverse().join('');
+ const hit=E.pl.find(p=>!E.found.includes(p)&&(p.w===str||p.w===rev));
+ E.sel=null;
+ if(hit){E.found.push(hit);eblip(true);E.msg='Molt bé! Has trobat '+insOf(E.s.words.find(w=>noAcc(w)===hit.w)).n+' ⭐';
+  if(E.found.length===E.pl.length){E.fin=true;EDONE[E.act]=1;eSave()}}
+ else{eblip(false);E.msg='Prova-ho un altre cop 🙂'}
+ renderEasy();
+}
+function startRun(kind){
+ let rounds=[];const pick=eshuf(INS);
+ if(kind==='q1')rounds=pick.slice(0,6).map(x=>({big:x.e,cls:'big',say:null,opts:eshuf([x,...eshuf(INS.filter(y=>y!==x)).slice(0,2)]).map(y=>({l:y.n,ok:y===x}))}));
+ else if(kind==='q2')rounds=pick.slice(0,6).map(x=>({big:x.n,cls:'word',say:x.n,opts:eshuf([x,...eshuf(INS.filter(y=>y!==x)).slice(0,2)]).map(y=>({l:y.e,ok:y===x,em:1}))}));
+ else if(kind==='q3')rounds=pick.slice(0,6).map(x=>{const w=noAcc(x.n),acc=x.n,idx=1+Math.floor(Math.random()*(w.length-2)),ch=acc[idx];
+   const wrong=eshuf([...'AEIOURLNST'].filter(c=>c!==noAcc(ch))).slice(0,2);
+   return {big:x.e,cls:'big',sub:[...acc].map((c,i)=>i===idx?'＿':c).join(' '),say:x.n,opts:eshuf([ch,...wrong]).map(c=>({l:c,ok:c===ch}))}});
+ else if(kind==='fig'){const ids=pool(1);rounds=eshuf(ids).concat(eshuf(ids)).slice(0,6).map(id=>({figid:id,cls:'fig',opts:eshuf([id,...eshuf(ids.filter(k=>k!==id)).slice(0,2)]).map(k=>({l:figSVG(k,90),ok:k===id,svg:1}))}))}
+ E={v:'run',act:kind,r:0,rounds,locked:false,msg:'',fin:false,sel:null,found:[],mem:null};renderEasy();
+}
+function eAnswer(i){
+ if(E.locked)return;const rd=E.rounds[E.r],o=rd.opts[i];
+ if(o.ok){E.locked=true;eblip(true);o.done=true;E.msg='Molt bé! ⭐';renderEasy();
+  setTimeout(()=>{if(E.v!=='run')return;E.r++;E.msg='';E.locked=false;if(E.r>=E.rounds.length){E.fin=true;EDONE[E.act]=1;eSave()}renderEasy()},900)}
+ else{eblip(false);o.bad=true;E.msg='Prova un altre 🙂';renderEasy()}
+}
+function startMem(){
+ const ps=eshuf(INS).slice(0,4),cards=[];ps.forEach(p=>{cards.push({k:p.n,t:p.e,big:1});cards.push({k:p.n,t:p.n,big:0})});
+ E={v:'mem',act:'mem',mem:{cards:eshuf(cards),open:[],done:[],busy:false,moves:0},msg:'',sel:null,found:[],r:0,rounds:[],locked:false};renderEasy();
+}
+function eFlip(i){
+ const m=E.mem;if(!m||m.busy||m.open.includes(i)||m.done.includes(i))return;
+ m.open.push(i);if(m.open.length===2){m.moves++;const[a,b]=m.open;
+  if(m.cards[a].k===m.cards[b].k){m.done.push(a,b);m.open=[];eblip(true);if(m.done.length===m.cards.length){E.fin=true;EDONE.mem=1;eSave()}}
+  else{m.busy=true;eblip(false);setTimeout(()=>{m.open=[];m.busy=false;renderEasy()},1100)}}
+ renderEasy();
+}
+const FCOL=['#cfe8d0','#fbd9b5','#d4e2f7','#f6d0e0','#e9e0b5','#dcd0f2'];
+function renderEasy(){
+ const el=$('#easy');if(!el)return;let h='';
+ const back='<button class="eb ghost" data-e="hub">← Activitats</button>';
+ if(E.v==='hub'){
+  h=`<div class="card"><h2 class="eh">🧩 Activitats senzilles</h2><p class="einstr">👆 Toca una activitat per començar.</p>
+   <div class="ehub">${EACT.map(a=>`<button class="ebig${EDONE[a.id]?' done':''}" data-e="go" data-a="${a.id}"><span class="em">${a.e}</span>${a.t}</button>`).join('')}</div>
+   <div class="row" style="margin-top:18px"><button class="eb ghost" data-e="out">← Repte musical</button></div></div>`;
+ }else if(E.v==='sopa'){
+  const n=E.s.size;
+  h=`<div class="card"><div class="erow">${back}<b class="eh2">🔎 ${E.s.t}</b></div>
+   <p class="einstr">👆 Toca la primera lletra i després l'última de la paraula.</p>
+   <div class="ewords">${E.s.words.map(w=>{const f=E.found.some(p=>p.w===noAcc(w));return `<button class="ew${f?' fd':''}" data-e="say" data-w="${w}">${insOf(w).e} ${w} 🔊${f?' ✔':''}</button>`}).join('')}</div>
+   <div class="egrid" style="grid-template-columns:repeat(${n},1fr);max-width:${Math.min(460,n*60)}px">${E.g.map((c,i)=>{const fi=E.found.findIndex(p=>p.cells.includes(i));return `<button class="ecell${E.sel===i?' sel':''}${E.hint===i?' hint':''}" data-e="cell" data-i="${i}" ${fi>=0?`style="background:${FCOL[fi%6]}"`:''}>${c}</button>`}).join('')}</div>
+   <div class="emsg ${E.msg.startsWith('Prova')?'bad':'ok'}">${E.msg||'&nbsp;'}</div>
+   <div class="row">${E.fin?`<button class="eb big" data-e="hub">🎉 Molt bé! Següent activitat</button>`:`<button class="eb ghost" data-e="hint">💡 Pista</button>`}</div></div>`;
+ }else if(E.v==='run'){
+  if(E.fin)h=`<div class="card" style="text-align:center"><div style="font-size:4.5rem">🎉⭐🎉</div><h2 class="eh">Molt bé!</h2><p class="einstr">Has acabat l'activitat.</p><div class="row"><button class="eb big" data-e="hub">Següent activitat</button><button class="eb ghost" data-e="go" data-a="${E.act}">Repeteix</button></div></div>`;
+  else{const rd=E.rounds[E.r],ti=EACT.find(a=>a.id===E.act).t;
+   const ins={q1:'👆 Toca el nom de l\'instrument.',q2:'👆 Toca el dibuix que va amb el nom.',q3:'👆 Toca la lletra que falta.',fig:'👆 Toca el dibuix que és igual.'}[E.act];
+   h=`<div class="card eq"><div class="erow">${back}<b class="eh2">${ti}</b><span class="ecount">${E.r+1}/${E.rounds.length}</span></div>
+    <div class="ebar"><i style="width:${E.r/E.rounds.length*100}%"></i></div><p class="einstr">${ins}</p>
+    ${rd.figid?`<div class="stage">${figSVG(rd.figid,190)}</div>`:`<div class="${rd.cls}">${rd.big}${rd.say?` <button class="eb ghost sm" data-e="say" data-w="${rd.say}" aria-label="Escolta">🔊</button>`:''}</div>${rd.sub?`<div class="word">${rd.sub}</div>`:''}`}
+    <div class="eopts">${rd.opts.map((o,i)=>`<button class="eo${o.em?' emj':''}${o.svg?' svgo':''}${o.done?' okk':''}${o.bad?' bad':''}" data-e="ans" data-i="${i}" ${o.bad?'disabled':''}>${o.l}</button>`).join('')}</div>
+    <div class="emsg ${E.msg.startsWith('Prova')?'bad':'ok'}">${E.msg||'&nbsp;'}</div></div>`}
+ }else if(E.v==='mem'){
+  const m=E.mem;
+  h=`<div class="card"><div class="erow">${back}<b class="eh2">🃏 Parelles</b></div>
+   <p class="einstr">👆 Gira dues cartes. Busca el dibuix i el seu nom.</p>
+   <div class="emem">${m.cards.map((c,i)=>{const on=m.open.includes(i)||m.done.includes(i);return `<button class="emc${on?' on':''}${m.done.includes(i)?' dn':''}${on&&c.big?' emo':''}" data-e="flip" data-i="${i}">${on?c.t:'❔'}</button>`}).join('')}</div>
+   ${E.fin?`<div class="emsg ok">🎉 Molt bé! Les has trobat totes!</div><div class="row"><button class="eb big" data-e="hub">Següent activitat</button><button class="eb ghost" data-e="go" data-a="mem">Repeteix</button></div>`:'<div class="emsg">&nbsp;</div>'}</div>`;
+ }
+ el.innerHTML=h;
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button[data-e]');if(!t)return;const a=t.dataset.e;
+ if(a==='open')showEasy();
+ else if(a==='out'){try{location.hash=''}catch(x){}showWelcome()}
+ else if(a==='hub'){E={v:'hub'};renderEasy()}
+ else if(a==='go'){const id=t.dataset.a;if(id[0]==='s'&&id!=='sopa')startSopa(+id[1]);else if(id==='mem')startMem();else startRun(id)}
+ else if(a==='cell')eClickCell(+t.dataset.i);
+ else if(a==='say')say(t.dataset.w);
+ else if(a==='ans')eAnswer(+t.dataset.i);
+ else if(a==='flip')eFlip(+t.dataset.i);
+ else if(a==='hint'){const p=E.pl.find(x=>!E.found.includes(x));if(p){E.hint=p.cells[0];E.sel=null;renderEasy();setTimeout(()=>{E.hint=-1;renderEasy()},2500)}}
+});
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
@@ -723,10 +886,11 @@ document.addEventListener('keydown',e=>{
  else if(k>=1&&k<=4){const o=q.opts[k-1];if(o)answerRhythm(o.v)}
 });
 const wantT=location.hash==='#professor';
-if(wantT){$('#welcome').innerHTML='<p class="muted" style="text-align:center;margin:0">Carregant…</p>'}else showWelcome();
+if(wantT){$('#welcome').innerHTML='<p class="muted" style="text-align:center;margin:0">Carregant…</p>'}else if(location.hash==='#facil')showEasy();else showWelcome();
 netInit().then(()=>{if(wantT){if(Net.admin)showTeacher();else showPin()}});
 window.addEventListener('hashchange',()=>{
- if(location.hash==='#professor'&&!teacherMode){Net.admin?showTeacher():showPin()}
+ if(location.hash==='#facil'){showEasy()}
+ else if(location.hash==='#professor'&&!teacherMode){Net.admin?showTeacher():showPin()}
  else if(location.hash!=='#professor'&&teacherMode)showWelcome();
 });
 </script>
