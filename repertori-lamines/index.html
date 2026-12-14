@@ -164,8 +164,11 @@ let flashLane={},sparks=[];
 const part={mel:'on',ch:'on',bass:'on',dr:'on'};
 let evs=[],ei=0,pass=0,L=0,sBeat=0,eBeat=0,lastMetBeat=-1,tick=null,startedAt=0,finished=false;
 // ---------- UI: cançons
-function buildSongs(){const el=$('songs');el.innerHTML='';SONGS.forEach((s,i)=>{const b=document.createElement('button');b.className='song'+(i===si?' on':'');b.style.background=s.theme.card;
- b.innerHTML='<span class="e">'+s.emoji+'</span><b>'+s.title+'</b><span class="d">'+s.desc+'</span>';b.onclick=()=>selectSong(i);el.appendChild(b);});}
+const LEVELS=[{n:1,c:'#2e9e5b',t:'Nivell 1 · Fàcil',d:'Poques notes, tempo tranquil'},{n:2,c:'#e8890c',t:'Nivell 2 · Mitjà',d:'Més notes i més ritme'},{n:3,c:'#d23b3b',t:'Nivell 3 · Repte',d:'Moltes notes, tempo ràpid o swing'}];
+const LV={campanetes:1,lluna:1,robot:1,estrella:2,rock:2,trineu:2,campanas:3,jazz:3,neo:3};
+function buildSongs(){const el=$('songs');el.innerHTML='';LEVELS.forEach(lv=>{const h=document.createElement('div');h.style.cssText='grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:8px 0 0;font:700 15px Georgia,serif';h.innerHTML='<span style="background:'+lv.c+';color:#fff;border-radius:20px;padding:3px 12px">'+lv.t+'</span><span style="font:400 12px sans-serif;opacity:.7">'+lv.d+'</span>';el.appendChild(h);
+ SONGS.forEach((s,i)=>{if(LV[s.key]!==lv.n)return;const b=document.createElement('button');b.className='song'+(i===si?' on':'');b.style.background=s.theme.card;b.style.borderLeft='8px solid '+lv.c;
+ b.innerHTML='<span class="e">'+s.emoji+'</span><b>'+s.title+'</b><span class="d">'+s.desc+'</span>';b.onclick=()=>selectSong(i);el.appendChild(b);});});}
 function applyTheme(){const r=document.documentElement.style,t=song.theme;r.setProperty('--a',t.a);r.setProperty('--b',t.b);r.setProperty('--bg',t.bg);r.setProperty('--card',t.card);r.setProperty('--head',t.head);$('deco').textContent=t.deco;}
 function buildInfo(){const bp=song.bpb;$('info').innerHTML='<h2>'+song.title+'</h2><span class="chip">Creació original</span><span class="chip">Compàs '+bp+'/4</span><span class="chip">♩ = '+song.bpm+'</span><span class="chip">'+song.tone+'</span>';
  $('sc').src='img/'+song.key+'.png';$('msc').src='img/'+song.key+'.png';$('bPdf').href='partitures/'+encodeURIComponent(song.pdf);}
