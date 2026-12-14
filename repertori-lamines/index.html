@@ -66,6 +66,12 @@ summary{cursor:pointer;font-weight:700;font-size:15px}
 .who button.soft{background:#fff8e1;border-color:#f9a825}
 .who button.off{background:#eee;color:#888;border-color:#ccc;text-decoration:line-through}
 #msg{position:fixed;left:10px;right:10px;top:10px;z-index:80;background:#fff3cd;color:#5a3b00;border:3px solid #e0a800;border-radius:12px;padding:10px 14px;font-weight:700;display:none}
+
+.body.hid{display:none}
+.zm{zoom:1.35}
+.zm .small{zoom:.75}
+.sechd{max-width:1080px;margin:10px auto 0;display:flex;align-items:center;gap:8px;font:700 17px Georgia,serif}
+.sechd .sp{flex:1}
 </style></head>
 <body>
 <div id="msg"></div>
@@ -285,5 +291,30 @@ $('bZoom').onclick=()=>{$('modal').style.display='block';};$('bClose').onclick=(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('modal').style.display='none';const s=$('stage');if(s.classList.contains('big')){s.classList.remove('big');$('bBig').textContent='⤢ Amplia';setTimeout(resize,30);}}});
 segInfo();applyTheme();buildSongs();buildInfo();buildSel();buildCards();buildWho();resize();requestAnimationFrame(draw);
 window.__dbg={get playing(){return playing},play,stop,get perf0(){return perf0},get ctx(){return ctx}};
+
+// ---------- Oculta / Amplia a tots els apartats
+(function(){
+ function mk(txt,fn){const b=document.createElement('button');b.className='small';b.textContent=txt;b.onclick=fn;return b;}
+ function ctl(h,body,zoomEl,extraBtns){
+  if(h.querySelector('.sp')===null){const sp=document.createElement('span');sp.className='sp';h.appendChild(sp);}
+  const bh=mk('▾ Oculta',()=>{const hid=body.classList.toggle('hid');bh.textContent=hid?'▸ Mostra':'▾ Oculta';if(typeof resize==='function')setTimeout(resize,30);});
+  h.appendChild(bh);
+  if(zoomEl){const bz=mk('⤢ Amplia',()=>{const z=zoomEl.classList.toggle('zm');bz.textContent=z?'⤡ Redueix':'⤢ Amplia';});h.appendChild(bz);}
+ }
+ function wrapAfter(h){const body=document.createElement('div');body.className='body';let n=h.nextSibling;while(n&&!(n.nodeType===1&&n.tagName==='H3')){const nx=n.nextSibling;body.appendChild(n);n=nx;}h.parentNode.insertBefore(body,n);return body;}
+ // cançons
+ const songs=$('songs'),info=$('info');
+ const hd=document.createElement('h3');hd.className='sechd';hd.textContent='🎵 Cançons';songs.parentNode.insertBefore(hd,songs);
+ const sb=document.createElement('div');sb.className='body';songs.parentNode.insertBefore(sb,songs);sb.appendChild(songs);
+ ctl(hd,sb,sb);
+ // partitura: ja té Amplia (pantalla completa); només afegim Oculta
+ const panels=document.querySelectorAll('.panel');
+ panels.forEach((pn,k)=>{
+  if(k===0)return; // pantalla de pràctica ja té els seus botons
+  const hs=pn.querySelectorAll('h3');
+  hs.forEach(h=>{const body=wrapAfter(h);const isScore=h.textContent.indexOf('Partitura')>-1;
+   if(isScore){ctl(h,body,null);}else ctl(h,body,body);});
+ });
+})();
 })();
 </script></body></html>
