@@ -187,9 +187,16 @@ let evs=[],ei=0,pass=0,L=0,sBeat=0,eBeat=0,lastMetBeat=-1,tick=null,startedAt=0,
 // ---------- UI: cançons
 const LEVELS=[{n:1,c:'#2e9e5b',t:'Nivell 1 · Fàcil',d:'Poques notes, tempo tranquil'},{n:2,c:'#e8890c',t:'Nivell 2 · Mitjà',d:'Més notes i més ritme'},{n:3,c:'#d23b3b',t:'Nivell 3 · Repte',d:'Moltes notes, tempo ràpid o swing'}];
 const LV={campanetes:1,bucle:1,jingle:1,pessebre:1,lluna:1,robot:1,estrella:2,hivern:2,deck:2,santanit:2,wewish:2,joy:2,manger:2,ones:2,festa:2,rock:2,trineu:2,campanas:3,jazz:3,neo:3};
-function buildSongs(){const el=$('songs');el.innerHTML='';LEVELS.forEach(lv=>{const h=document.createElement('div');h.style.cssText='grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:8px 0 0;font:700 15px Georgia,serif';h.innerHTML='<span style="background:'+lv.c+';color:#fff;border-radius:20px;padding:3px 12px">'+lv.t+'</span><span style="font:400 12px sans-serif;opacity:.7">'+lv.d+'</span>';el.appendChild(h);
+const lvClosed=new Set();
+function buildSongs(){const el=$('songs');el.innerHTML='';LEVELS.forEach(lv=>{const h=document.createElement('button');h.type='button';h.setAttribute('aria-expanded',!lvClosed.has(lv.n));
+ h.style.cssText='grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:8px 0 0;font:700 15px Georgia,serif;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit';
+ const arr=()=>lvClosed.has(lv.n)?'▸':'▾';
+ const cnt=SONGS.filter(s=>LV[s.key]===lv.n).length;
+ h.innerHTML='<span class="ar" style="font-size:18px;width:16px">'+arr()+'</span><span style="background:'+lv.c+';color:#fff;border-radius:20px;padding:3px 12px">'+lv.t+'</span><span style="font:400 12px sans-serif;opacity:.7">'+lv.d+' · '+cnt+' cançons</span>';
+ el.appendChild(h);const cards=[];
  SONGS.forEach((s,i)=>{if(LV[s.key]!==lv.n)return;const b=document.createElement('button');b.className='song'+(i===si?' on':'');b.style.background=s.theme.card;b.style.borderLeft='8px solid '+lv.c;
- b.innerHTML='<span class="e">'+s.emoji+'</span><b>'+s.title+'</b><span class="d">'+s.desc+'</span>';b.onclick=()=>selectSong(i);el.appendChild(b);});});}
+ b.innerHTML='<span class="e">'+s.emoji+'</span><b>'+s.title+'</b><span class="d">'+s.desc+'</span>';b.onclick=()=>selectSong(i);if(lvClosed.has(lv.n))b.style.display='none';el.appendChild(b);cards.push(b);});
+ h.onclick=()=>{const c=lvClosed.has(lv.n);if(c)lvClosed.delete(lv.n);else lvClosed.add(lv.n);h.setAttribute('aria-expanded',c);h.querySelector('.ar').textContent=arr();cards.forEach(x=>x.style.display=c?'':'none');};});}
 function applyTheme(){const r=document.documentElement.style,t=song.theme;r.setProperty('--a',t.a);r.setProperty('--b',t.b);r.setProperty('--bg',t.bg);r.setProperty('--card',t.card);r.setProperty('--head',t.head);$('deco').textContent=t.deco;}
 function buildInfo(){const bp=song.bpb;$('info').innerHTML='<h2>'+song.title+'</h2><span class="chip">'+(song.chip||'Creació original')+'</span><span class="chip">Compàs '+(song.meter||bp+'/4')+'</span><span class="chip">♩'+(song.meter==='6/8'?'.':'')+' = '+song.bpm+'</span><span class="chip">'+song.tone+'</span>';
  $('sc').src='img/'+song.key+'.png';$('msc').src='img/'+song.key+'.png';$('bPdf').href='partitures/'+encodeURIComponent(song.pdf);}
