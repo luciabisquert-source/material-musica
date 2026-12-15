@@ -180,15 +180,22 @@ function ac(){
   if(AC.state==='suspended')AC.resume();return AC;
 }
 const hz=m=>440*Math.pow(2,(m-69)/12);
+/* sons reals: mostres d'instruments (banc General MIDI); si no es poden carregar, sona la síntesi d'abans */
+let BK=null,bkLoading=false;
+async function loadBank(){if(BK||bkLoading)return;bkLoading=true;
+  try{ac();const r=await fetch('audio/nadal.json');if(!r.ok)throw 0;const j=await r.json();const b={};
+    await Promise.all(Object.keys(j.s).map(async k=>{const bin=atob(j.s[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      try{b[k]=await new Promise((ok,ko)=>AC.decodeAudioData(u.buffer,ok,ko))}catch(e){}}));BK=b;}catch(e){BK=null}bkLoading=false}
+function samp(key,t,gain,dest){const b=BK&&BK[key];if(!b)return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=gain;s.connect(g);g.connect(dest||master);s.start(t,.031);return true}
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
 function tone(type,f,t,peak,dec,dest,detune=0){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.detune.value=detune;env(g,t,.004,peak,dec);o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+dec+.05)}
-function pGlock(m,t,v,d){const f=hz(m+12);tone('sine',f,t,.5*v,Math.min(1.4,d+.5));tone('sine',f*2.76,t,.14*v,.35);tone('sine',f*5.4,t,.05*v,.12)}
-function pPiano(ms,t,v,d){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.connect(master);
+function pGlock(m,t,v,d){if(samp('9_'+(m+12),t,1.1*v))return;const f=hz(m+12);tone('sine',f,t,.5*v,Math.min(1.4,d+.5));tone('sine',f*2.76,t,.14*v,.35);tone('sine',f*5.4,t,.05*v,.12)}
+function pPiano(ms,t,v,d){if(BK&&ms.every(m=>BK['0_'+m])){ms.forEach(m=>samp('0_'+m,t,.8*v));return}const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.connect(master);
   ms.forEach(m=>{const f=hz(m);tone('triangle',f,t,.2*v,Math.min(1.8,d+.6),lp);tone('sine',f*2,t,.06*v,.7,lp);tone('sawtooth',f,t,.03*v,.25,lp)})}
-function pUke(ms,t,v){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;lp.connect(master);
+function pUke(ms,t,v){if(BK&&ms.every(m=>BK['24_'+m])){ms.slice().sort((a,b)=>a-b).forEach((m,i)=>samp('24_'+m,t+i*.011,.9*v));return}const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;lp.connect(master);
   ms.slice().sort((a,b)=>a-b).forEach((m,i)=>{const tt=t+i*.011;const f=hz(m+0);tone('triangle',f,tt,.24*v,.55,lp);tone('sawtooth',f,tt,.05*v,.18,lp)})}
 function noise(t,dur,type,freq,peak){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=AC.createGain();env(g,t,.002,peak,dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.05)}
-function pDrum(ins,t,v){
+function pDrum(ins,t,v){const dk={K:36,S:38,H:42}[ins];if(dk&&BK&&samp('d_'+dk,t,(ins==='H'?.7:1)*v))return;
   if(ins==='K'){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(55,t+.14);env(g,t,.003,.95*v,.3);o.connect(g);g.connect(master);o.start(t);o.stop(t+.4);
     tone('triangle',130,t,.7*v,.16);noise(t,.03,'lowpass',3000,.5*v)}
   if(ins==='S'){noise(t,.22,'bandpass',1900,1.5*v);noise(t,.12,'highpass',4500,.6*v);tone('triangle',200,t,.6*v,.13);tone('triangle',330,t,.3*v,.08)}
@@ -484,7 +491,7 @@ $('selA').onchange=e=>{st.a=+e.target.value;if(st.b<st.a)st.b=st.a;renderBars()}
 $('selB').onchange=e=>{st.b=+e.target.value;if(st.a>st.b)st.a=st.b;renderBars()};
 $('all').onclick=()=>{st.a=0;st.b=song().bars.length-1;renderBars()};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();st.playing?stop():play()}});
-pick(0);setGuide();render();
+pick(0);setGuide();render();loadBank();
 </script>
 </body>
 </html>
